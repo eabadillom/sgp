@@ -63,6 +63,7 @@
             
             <p:panel header="Registro de asistencia" style="margin-bottom: 1rem; text-align: center; font-size: 1.5rem;">
             	<h:panelGrid columns="7" cellpadding="10">
+            		<!-- Muestra la hora de entrada y salida -->
             		<i class="pi pi-clock" style="font-size:2rem;"/>
             		<h:outputText value="Entrada" style="font-size:2rem;"/>
             		<h:outputText value="#{bienvenidaBean.registro.fechaEntrada}" style="font-size:2rem; font-weight: bold;">
@@ -73,6 +74,16 @@
             		<h:outputText value="Salida" rendered="#{bienvenidaBean.registro.fechaSalida ne null}" style="font-size:2rem;"/>
             		<h:outputText value="#{bienvenidaBean.registro.fechaSalida}" style="font-size:2rem; font-weight: bold;" rendered="#{bienvenidaBean.registro.fechaSalida ne null}">
             			<f:convertDateTime pattern="HH:mm:ss aa" timeZone="GMT-6"/>
+            		</h:outputText>
+            		
+            		<!-- Muestra el inicio y fin de la hora de comida -->
+            		<h:outputText value="Comida" style="font-size:2rem;"/>
+            		<i class="fas fa-utensils" />
+            		<h:outputText value="#{bienvenidaBean.registro.comidaInicio}" style="font-size:2rem; font-weight: bold;" rendered="#{bienvenidaBean.registro.comidaInicio ne null}">
+            		</h:outputText>
+            		<p:separator style="width: 5rem; height: 1rem;"/>
+            		<i class="fas fa-utensils" />
+            		<h:outputText value="#{bienvenidaBean.registro.comidaFin}" style="font-size:2rem; font-weight: bold;" rendered="#{bienvenidaBean.registro.comidaFin ne null}">
             		</h:outputText>
             	</h:panelGrid>
             </p:panel>

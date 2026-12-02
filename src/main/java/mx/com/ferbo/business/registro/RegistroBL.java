@@ -230,10 +230,14 @@ public class RegistroBL implements Serializable
         CatEstatusRegistro statusEnTiempo = EstatusRegistroBL.estatusATiempo();
         CatEstatusRegistro statusRetardo = EstatusRegistroBL.estatusRetardo();
         Date horaSistema = new Date();
+        Date fecha = new Date(fechaActual.getTime());
+        DateUtil.resetTime(fecha);
 
+        registro.setFecha(fecha);
         registro.setFechaEntrada(fechaActual);
         registro.setFechaSalida(null);
         registro.setEmpleado(empleado);
+        
         log.info("Hora actual del sistema: {}", horaSistema);
         if (empleadoConf == null || empleadoConf.getRetardo() == null) {
             log.info("Registro sin la configuracion de retardo");
