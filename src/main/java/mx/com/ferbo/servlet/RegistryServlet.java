@@ -21,6 +21,7 @@ import mx.com.ferbo.model.DetEmpleadoFoto;
 import mx.com.ferbo.model.DetToken;
 import mx.com.ferbo.model.InfDatoEmpresa;
 import mx.com.ferbo.response.RegistryResponse;
+import mx.com.ferbo.util.SGPException;
 
 public class RegistryServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
@@ -53,15 +54,13 @@ public class RegistryServlet extends HttpServlet {
 
 			numeroEmpleado = request.getParameter("numero");
 			token = request.getParameter("token");
-			accion = request.getParameter("accion");// registro, Entrada/Salida;
+			accion = request.getParameter("accion");// registro, perfil, comida;
 
 			fechaActual = new Date();
 			log.info("Fecha hora actual: {}", fechaActual);
 
 			tokenEmpleado = this.empleadoAsistencia.obtenerToken(numeroEmpleado, token, fechaActual);
 			empleado = tokenEmpleado.getEmpleado();
-
-			prettyGson = new GsonBuilder().setPrettyPrinting().create();
 
 			tokenEmpleado.setValido(false);
 			foto = this.empleadoAsistencia.buscarFotoEmpleado(empleado.getIdEmpleado());
@@ -74,37 +73,49 @@ public class RegistryServlet extends HttpServlet {
 
 			if (empleadoEmpresa.getFechaBaja() != null && empleado.getActivo() == 0) {
 				log.warn("Empleado {} dado de baja del sistema", empleado.getIdEmpleado());
-				throw new Exception("Acceso Denegado");
+				throw new Exception("Registro no permitido: empleado dado de baja.");
 			}
 
 			respuesta = new RegistryResponse();
 			respuesta.setCodigo(0);
 			respuesta.setMensaje(null);
+			
 			if ("registro".equalsIgnoreCase(accion)) {
-				// opcion 1: replicar metodo login debajo, opcion 2: hacer instancia de
-				// loginBean y llamar a su metodo login si es posible
 				respuesta.setUrl("/protected/registroAsistencia.xhtml");
-				this.empleadoAsistencia.registroAsistenciaEmpleado(empleado, fechaActual);
+				this.empleadoAsistencia.registrarAsistencia(empleado, fechaActual);
+			} else if ("comida".equalsIgnoreCase(accion)) {
+				log.info("Capturando hora de comida.");
+				this.empleadoAsistencia.registrarHoraComida(empleado, fechaActual);
+				respuesta.setUrl("/protected/registroAsistencia.xhtml");
 			} else if ("perfil".equalsIgnoreCase(accion)) {
 				log.info("Entrando a mi perfil...");
 				respuesta.setUrl("/protected/kardexEmpleado.xhtml");
+			} else {
+				throw new SGPException("Acción no permitida.");
 			}
+			
 			log.info("Registro completo.");
+			prettyGson = new GsonBuilder().setPrettyPrinting().create();
 			jsonResponse = prettyGson.toJson(respuesta);
 			httpStatus = HttpServletResponse.SC_OK;
-		} catch (Exception ex) {
-			log.warn("Problema para el registro del empleado: {}", ex.getMessage());
+			
+		} catch(SGPException ex){
+			log.warn("Problema con el registro del empleado: {}", ex.getMessage());
 			respuesta = new RegistryResponse();
-			if (ex.getMessage().contains("Acceso Denegado")) {
-				respuesta.setCodigo(2);
-				respuesta.setMensaje("Acceso Denegado");
-				respuesta.setUrl(null);
-			} else {
-				respuesta.setCodigo(1);
-				respuesta.setMensaje("Hubo un error en el proceso de registro.");
-				respuesta.setUrl(null);
-			}
-			log.error("Problema para obtener el número de empleado...", ex);
+			respuesta.setCodigo(2);
+			respuesta.setMensaje(ex.getMessage());
+			respuesta.setUrl(null);
+			
+			httpStatus = HttpServletResponse.SC_BAD_REQUEST;
+			prettyGson = new GsonBuilder().setPrettyPrinting().create();
+			jsonResponse = prettyGson.toJson(respuesta);
+		} catch (Exception ex) {
+			log.error("Problema para el registro del empleado: {}", ex);
+			respuesta = new RegistryResponse();
+			respuesta.setCodigo(1);
+			respuesta.setMensaje("Hubo un error en el proceso de registro.");
+			respuesta.setUrl(null);
+			
 			httpStatus = HttpServletResponse.SC_BAD_REQUEST;
 			prettyGson = new GsonBuilder().setPrettyPrinting().create();
 			jsonResponse = prettyGson.toJson(respuesta);

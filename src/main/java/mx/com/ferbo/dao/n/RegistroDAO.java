@@ -37,6 +37,12 @@ public class RegistroDAO extends BaseDAO<DetRegistro, Integer> {
         super(DetRegistro.class);
     }
     
+    /**Busca registro de asistencia por empleado y fecha.
+     * @param idEmpleado
+     * @param fechaEntradaInicio
+     * @param fechaEntradaFin
+     * @return
+     */
     public DetRegistro buscarPorEmpleadoFechaEntrada(Integer idEmpleado, Date fechaEntradaInicio, Date fechaEntradaFin) {
         DetRegistro model = null;
         EntityManager emSGP = null;
@@ -58,6 +64,12 @@ public class RegistroDAO extends BaseDAO<DetRegistro, Integer> {
         return model;
     }
     
+    /**Busca registro de asistencia por empleado, fecha y status del registro.
+     * @param idEmpleado
+     * @param clave
+     * @param fecha
+     * @return
+     */
     public Optional<DetRegistro> buscarPorEmpleadoFecha(Integer idEmpleado, String clave, Date fecha) {
     	Optional<DetRegistro> optional;
     	DetRegistro model = null;
@@ -89,6 +101,12 @@ public class RegistroDAO extends BaseDAO<DetRegistro, Integer> {
     	return optional;
     }
 
+    /**Busca registro de asistencia por empleado y fecha.
+     * @param idEmpleado
+     * @param fechaEntrada
+     * @param fechaSalida
+     * @return
+     */
     public List<DetRegistro> buscar(Integer idEmpleado, Date fechaEntrada, Date fechaSalida) {
         List<DetRegistro> modelList = null;
         EntityManager em = null;
