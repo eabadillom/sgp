@@ -10,7 +10,7 @@ public class MxDateTimeConverter extends DateTimeConverter {
 	private static Logger log = LogManager.getLogger(MxDateTimeConverter.class);
 	
 	public MxDateTimeConverter() {
-		Locale locale = new Locale("es-MX");
+		Locale locale = new Locale("es","MX");
 		log.debug("MxDateTimeConverter Locale: {}", locale);
 		setLocale(locale);
 	}

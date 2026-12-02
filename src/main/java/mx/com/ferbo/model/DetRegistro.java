@@ -1,6 +1,7 @@
 package mx.com.ferbo.model;
 
 import java.io.Serializable;
+import java.time.LocalTime;
 import java.util.Date;
 import java.util.Objects;
 
@@ -19,7 +20,6 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
-import javax.persistence.Transient;
 
 /**
  *
@@ -52,16 +52,28 @@ public class DetRegistro implements Serializable {
     @Column(name = "id_registro")
     private Integer idRegistro;
     
-    @Transient
+    //Se agrega la columna que debe contener la fecha en que se registra la asistencia o incidencia.
+    @Column(name = "fh_registro")
+    @Basic(optional = true)
     private Date fecha;
 
+    //Esta columna en principio debería contener sólo la hora de entrada, sin incluir la fecha.
     @Column(name = "fecha_entrada")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaEntrada;
 
+    //Esta columna en prinipio debería contener sólo la hora de salida, sin incluir la fecha.
     @Column(name = "fecha_salida")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaSalida;
+    
+    //Conforme a la reforma sobre la LFT de mayo de 2026, se agrega el registro de horas de comida.
+    @Column(name = "hm_comida_ini")
+    private LocalTime comidaInicio;
+    
+    //Conforme a la reforma sobre la LFT de mayo de 2026, se agrega el registro de horas de comida.
+    @Column(name = "hm_comida_fin")
+    private LocalTime comidaFin;
 
     @JoinColumn(name = "id_estatus", referencedColumnName = "id_estatus")
     @ManyToOne
@@ -176,4 +188,20 @@ public class DetRegistro implements Serializable {
 	public void setRegistroVacaciones(DetRegistroVacaciones registroVacaciones) {
         this.registroVacaciones = registroVacaciones;
     }
+
+	public LocalTime getComidaInicio() {
+		return comidaInicio;
+	}
+
+	public void setComidaInicio(LocalTime comidaInicio) {
+		this.comidaInicio = comidaInicio;
+	}
+
+	public LocalTime getComidaFin() {
+		return comidaFin;
+	}
+
+	public void setComidaFin(LocalTime comidaFin) {
+		this.comidaFin = comidaFin;
+	}
 }
