@@ -184,7 +184,8 @@ function formatDate(unafecha){
     const minutos = String(fecha.getMinutes()).padStart(2,'0');
     const segundos = String(fecha.getSeconds()).padStart(2,'0');
     
-    return `${anio}-${mes}-${dia} ${horas}:${minutos}:${segundos}`;
+    //return `${anio}-${mes}-${dia} ${horas}:${minutos}:${segundos}`;
+	return `${dia}/${mes}/${anio} ${horas}:${minutos}:${segundos}`;
 }
 
 function descifrar(jsonObj){
@@ -321,13 +322,13 @@ function validar(captura, appPath) {
     console.log("Saliendo de funcion validar.............");
 }
 
-function registryServlet(objeto1, appPath) {
+function registryServlet(token, appPath) {
     console.log("Entrando a registryServlet");
     var accion = $("#accion").val();
     var numEmpleado = $("#numero").val();
     var parametros = {
         numero: numEmpleado,
-        token: objeto1,
+        token: token,
         accion: accion
     };
     var path = appPath + "/registry?" + $.param(parametros);
@@ -349,7 +350,7 @@ function registryServlet(objeto1, appPath) {
             if(jsonObj.responseJSON.codigo === 2) 
             {
                 $('#dialogSystem').dialog({title: "Aviso del sistema"});
-                freeze(1, 1, 4, "Acceso Denegado", null, null, null);
+                freeze(1, 1, 4, jsonObj.responseJSON.mensaje, null, null, null);
             }else if(jsonObj.responseJSON.codigo === 1)
             {
                 $('#dialogSystem').dialog({title: "Aviso del sistema"});

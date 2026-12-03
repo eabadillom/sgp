@@ -93,6 +93,30 @@
 										inline="true" timeInput="true">
 							</p:datePicker>
                 		</div>
+                		<div class="field col-12 md:col-3">
+                			<p:outputLabel value="." style="color: rgba(255, 255, 255, 0);" />
+                		</div>
+                		
+                		<div class="field col-12 md:col-3">
+                			<p:outputLabel value="." style="color: rgba(255, 255, 255, 0);" />
+                		</div>
+                		<div class="field col-6 md:col-3">
+                			<p:outputLabel for="@next" value="Comida inicio" />
+                			<p:datePicker id="comidaInicio" value="#{repAsistenciaBean.registroSelected.comidaInicio}"
+                			              patern="HH:mm" timeOnly="true">
+                				<p:ajax process="@this" />
+                			</p:datePicker>
+                		</div>
+                		<div class="field col-6 md:col-3">
+                			<p:outputLabel for="@next" value="Comida fin" />
+                			<p:datePicker id="comidaFin" value="#{repAsistenciaBean.registroSelected.comidaFin}"
+                			              patern="HH:mm" timeOnly="true">
+								<p:ajax process="@this" />
+                			</p:datePicker>
+                		</div>
+                		<div class="field col-12 md:col-3">
+                			<p:outputLabel value="." style="color: rgba(255, 255, 255, 0);" />
+                		</div>
                 	</div>
                 </p:outputPanel>
                 <f:facet name="footer">

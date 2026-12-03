@@ -381,9 +381,6 @@ public class RepAsistenciaBean implements Serializable {
     		int anio = DateUtil.getAnio(registro.getFechaEntrada());
     		int mes = DateUtil.getMes(registro.getFechaEntrada());
     		int dia = DateUtil.getDia(registro.getFechaEntrada());
-    		Date fecha = new Date(this.registroSelected.getFechaEntrada().getTime());
-    		DateUtil.setTime(fecha, 0, 0, 0, 0);
-    		this.registroSelected.setFecha(fecha);
     		
     		DateUtil.setTime(this.registroSelected.getFecha(), 0, 0, 0, 0);
     		
