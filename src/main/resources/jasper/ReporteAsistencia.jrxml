@@ -139,7 +139,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 			<band height="20">
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				<textField>
-					<reportElement x="45" y="0" width="230" height="10" forecolor="#2196F3" uuid="73b2e72e-d76b-4dbe-b757-ec81c63382d6">
+					<reportElement x="52" y="0" width="213" height="10" forecolor="#2196F3" uuid="73b2e72e-d76b-4dbe-b757-ec81c63382d6">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -148,7 +148,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<textFieldExpression><![CDATA[$F{nombre}.concat(" ").concat($F{primer_ap}).concat(" ").concat($F{segundo_ap})]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="10" y="0" width="35" height="10" forecolor="#2196F3" uuid="a639ee2e-a06e-474d-ac1a-e6a770478fb9">
+					<reportElement x="0" y="0" width="52" height="10" forecolor="#2196F3" uuid="a639ee2e-a06e-474d-ac1a-e6a770478fb9">
 						<property name="com.jaspersoft.studio.unit.x" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -159,7 +159,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<textFieldExpression><![CDATA[$F{num_empleado}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="10" y="10" width="108" height="10" uuid="1ece4a6c-de19-4288-b5f4-56a64d7a85dc">
+					<reportElement x="0" y="10" width="108" height="10" uuid="1ece4a6c-de19-4288-b5f4-56a64d7a85dc">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -169,7 +169,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[Fecha]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="235" y="10" width="40" height="10" uuid="1313ea6e-09e7-4ff0-8e12-8c3b67771cc2">
+					<reportElement x="225" y="10" width="40" height="10" uuid="1313ea6e-09e7-4ff0-8e12-8c3b67771cc2">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -179,7 +179,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[Entrada]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="355" y="10" width="40" height="10" uuid="021c3000-f361-4d72-85c4-e161626f932f">
+					<reportElement x="345" y="10" width="40" height="10" uuid="021c3000-f361-4d72-85c4-e161626f932f">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -189,7 +189,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[Salida]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="275" y="0" width="80" height="10" uuid="2b75fe4e-935e-4186-a5c4-22e83e2281ab">
+					<reportElement x="265" y="0" width="80" height="10" uuid="2b75fe4e-935e-4186-a5c4-22e83e2281ab">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -199,7 +199,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[Comida]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="275" y="10" width="40" height="10" uuid="49578f80-e97c-4c31-9b59-1560949f07fe">
+					<reportElement x="265" y="10" width="40" height="10" uuid="49578f80-e97c-4c31-9b59-1560949f07fe">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -209,7 +209,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[inicio]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="315" y="10" width="40" height="10" uuid="9f316df9-df5d-4249-9b69-013a4aefb56a">
+					<reportElement x="305" y="10" width="40" height="10" uuid="9f316df9-df5d-4249-9b69-013a4aefb56a">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -219,7 +219,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 					<text><![CDATA[fin]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="118" y="10" width="117" height="10" uuid="4553e40c-7731-42bd-b54b-6e2721288d86">
+					<reportElement x="108" y="10" width="117" height="10" uuid="4553e40c-7731-42bd-b54b-6e2721288d86">
 						<property name="com.jaspersoft.studio.unit.height" value="px"/>
 						<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					</reportElement>
@@ -240,7 +240,8 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="43" splitType="Stretch">
+		<band height="45" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<image>
 				<reportElement x="0" y="0" width="118" height="43" uuid="953bca87-1328-455b-9584-46f1a5aee502">
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
@@ -259,26 +260,12 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				</textElement>
 				<text><![CDATA[REPORTE DE ASISTENCIA]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="170" y="21" width="21" height="12" uuid="fb361166-4392-4137-be41-22c13f6156ba">
+			<textField>
+				<reportElement x="0" y="21" width="572" height="12" uuid="e6e91341-7dd2-4fd7-9d34-2027132e0cda">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				</reportElement>
-				<text><![CDATA[Del]]></text>
-			</staticText>
-			<textField pattern="dd/MMM/yyyy HH:mm">
-				<reportElement x="191" y="21" width="100" height="12" uuid="be644742-f1b1-4806-9838-ee2a9d1ffc6f"/>
-				<textFieldExpression><![CDATA[$P{fechaInicio}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="291" y="21" width="12" height="12" uuid="d277a52c-9d83-4dd8-997d-437daf116394">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center"/>
-				<text><![CDATA[al]]></text>
-			</staticText>
-			<textField pattern="dd/MMM/yyyy HH:mm">
-				<reportElement x="303" y="21" width="100" height="12" uuid="0f962cc0-abb1-4d3b-945e-f096b0083b0f"/>
-				<textFieldExpression><![CDATA[$P{fechaFin}]]></textFieldExpression>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["Del " + new java.text.SimpleDateFormat("dd/MMM/yyyy HH:mm:ss", $P{REPORT_LOCALE}).format($P{fechaInicio}) + " al " + new java.text.SimpleDateFormat("dd/MMM/yyyy HH:mm:ss", $P{REPORT_LOCALE}).format($P{fechaFin})]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
@@ -296,7 +283,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 		<band height="10" splitType="Stretch">
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<textField pattern="HH:mm:ss" isBlankWhenNull="true">
-				<reportElement x="355" y="0" width="40" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="d4ff2eec-9dbf-4c3a-91fd-12c7caa2e3fd">
+				<reportElement x="345" y="0" width="40" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="d4ff2eec-9dbf-4c3a-91fd-12c7caa2e3fd">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -309,7 +296,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{fecha_salida}]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss" isBlankWhenNull="true">
-				<reportElement x="235" y="0" width="40" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="cbdd8e42-0320-4644-9ff7-4bc432864e8f">
+				<reportElement x="225" y="0" width="40" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="cbdd8e42-0320-4644-9ff7-4bc432864e8f">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -322,7 +309,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{fecha_entrada}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="StatusStyle" mode="Opaque" x="118" y="0" width="117" height="10" forecolor="#545454" uuid="30bd718e-bd78-4d90-91d0-783a7519a17f">
+				<reportElement style="StatusStyle" mode="Opaque" x="108" y="0" width="117" height="10" forecolor="#545454" uuid="30bd718e-bd78-4d90-91d0-783a7519a17f">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -332,7 +319,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
 			</textField>
 			<textField pattern="dd/MMM/yyyy" isBlankWhenNull="true">
-				<reportElement x="62" y="0" width="56" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="77db52b5-905b-44de-8c34-c945096a940d">
+				<reportElement x="52" y="0" width="56" height="10" isRemoveLineWhenBlank="true" forecolor="#545454" uuid="77db52b5-905b-44de-8c34-c945096a940d">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -345,7 +332,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{fh_registro}]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss" isBlankWhenNull="true">
-				<reportElement x="275" y="0" width="40" height="10" forecolor="#545454" uuid="2f2e2319-e842-44d6-99a1-6a0911f7b08f">
+				<reportElement x="265" y="0" width="40" height="10" forecolor="#545454" uuid="2f2e2319-e842-44d6-99a1-6a0911f7b08f">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -358,7 +345,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{hm_comida_ini}]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss" isBlankWhenNull="true">
-				<reportElement x="315" y="0" width="40" height="10" forecolor="#545454" uuid="3ff1b888-8ca3-4da2-a5d7-74b919ccba5e">
+				<reportElement x="305" y="0" width="40" height="10" forecolor="#545454" uuid="3ff1b888-8ca3-4da2-a5d7-74b919ccba5e">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -371,7 +358,7 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 				<textFieldExpression><![CDATA[$F{hm_comida_fin}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="10" y="0" width="52" height="10" forecolor="#545454" uuid="dcad892c-4052-4728-8891-16b4b75873a3">
+				<reportElement x="0" y="0" width="52" height="10" forecolor="#545454" uuid="dcad892c-4052-4728-8891-16b4b75873a3">
 					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
@@ -394,14 +381,14 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 		<band height="8" splitType="Stretch">
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<textField pattern="MMM d, yyyy h:mm:ss a">
-				<reportElement x="0" y="0" width="93" height="8" uuid="4d77cc52-4a86-4a24-9f32-86e9a671aac5"/>
+				<reportElement x="0" y="0" width="108" height="8" uuid="4d77cc52-4a86-4a24-9f32-86e9a671aac5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="6" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="93" y="0" width="452" height="8" uuid="dd26feec-3aa9-470a-9506-9b1c8377b6f1"/>
+				<reportElement x="108" y="0" width="437" height="8" uuid="dd26feec-3aa9-470a-9506-9b1c8377b6f1"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="6" isBold="false"/>
@@ -424,38 +411,6 @@ e.nombre, e.primer_ap, e.segundo_ap, r.fh_registro, r.fecha_entrada]]>
 	</summary>
 	<noData>
 		<band height="122">
-			<staticText>
-				<reportElement x="0" y="0" width="572" height="21" forecolor="#2196F3" uuid="3fa604a8-71a6-4700-9337-427bfe83479a">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.x" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="12" isBold="false"/>
-				</textElement>
-				<text><![CDATA[REPORTE DE ASISTENCIA]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="170" y="21" width="21" height="12" uuid="a5b4ef52-97a7-472f-993f-e497e220acfb">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<text><![CDATA[Del]]></text>
-			</staticText>
-			<textField pattern="dd/MMM/yyyy HH:mm">
-				<reportElement x="191" y="21" width="100" height="12" uuid="61b5698a-ea08-4a3c-93a1-f40b55a94252"/>
-				<textFieldExpression><![CDATA[$P{fechaInicio}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="291" y="21" width="12" height="12" uuid="eaa8201a-f03b-4f7e-8c27-e574496f1ba5">
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center"/>
-				<text><![CDATA[al]]></text>
-			</staticText>
-			<textField pattern="dd/MMM/yyyy HH:mm">
-				<reportElement x="303" y="21" width="100" height="12" uuid="2b0bb9c3-8923-4e52-8104-f326a084775a"/>
-				<textFieldExpression><![CDATA[$P{fechaFin}]]></textFieldExpression>
-			</textField>
 			<textField>
 				<reportElement x="0" y="50" width="572" height="30" uuid="8e12d8a2-70a3-40c7-80d7-c80466cc8255"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
