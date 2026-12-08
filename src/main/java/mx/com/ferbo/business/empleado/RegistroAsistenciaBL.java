@@ -1,5 +1,6 @@
 package mx.com.ferbo.business.empleado;
 
+import java.time.LocalTime;
 import java.util.Date;
 import mx.com.ferbo.business.registro.RegistroBL;
 import mx.com.ferbo.business.sgpapiclient.SGPApiClientBL;
@@ -76,10 +77,10 @@ public class RegistroAsistenciaBL {
         return fotoEmpleado;
     }
 
-    public DetRegistro buscarPorEmpleadoFechaEntrada(Integer idEmpleado, Date fechaEntrada, Date fechaSalida) {
-        DetRegistro empleadoBuscado = this.registroDAO.buscarPorEmpleadoFechaEntrada(idEmpleado, fechaEntrada, fechaSalida);
-        return empleadoBuscado;
-    }
+//    public DetRegistro buscarPorEmpleadoFechaEntrada(Integer idEmpleado, Date fechaEntrada, Date fechaSalida) {
+//        DetRegistro empleadoBuscado = this.registroDAO.buscarPorEmpleadoFechaEntrada(idEmpleado, fechaEntrada, fechaSalida);
+//        return empleadoBuscado;
+//    }
 
     public DetToken obtenerToken(String numeroEmpleado, String token, Date fechaActual) throws Exception {
         DetToken tokenEmpleado = null;
@@ -115,7 +116,7 @@ public class RegistroAsistenciaBL {
         return tokenEmpleado;
     }
 
-    public void registroAsistenciaEmpleado(DetEmpleado empleado, Date fechaActual) throws SGPException {
+    public void registrarAsistencia(DetEmpleado empleado, Date fechaActual) throws SGPException {
         InfDatoEmpresa empleadoEmpresa = empleado.getDatoEmpresa();
         log.trace("Info dato empresa: {}", empleadoEmpresa.toString());
 
@@ -135,49 +136,71 @@ public class RegistroAsistenciaBL {
                 DateUtil.getString(fechaEntradaInicio, DateUtil.FORMATO_YYYY_MM_DD_HH_MM_SS),
                 DateUtil.getString(fechaEntradaFin, DateUtil.FORMATO_YYYY_MM_DD_HH_MM_SS));
 
-        DetRegistro registro = this.buscarPorEmpleadoFechaEntrada(empleado.getIdEmpleado(), fechaEntradaInicio, fechaEntradaFin);
+        DetRegistro registro = this.registroDAO.buscarPorEmpleadoFechaEntrada(empleado.getIdEmpleado(), fechaEntradaInicio, fechaEntradaFin);
         
-        boolean tipoRegistro = (registro == null || registro.getIdRegistro() == null);
+        boolean sinRegistro = (registro == null || registro.getIdRegistro() == null);
 
         DateUtil.setTime(horaLimiteEntrada, horaEntrada, (minEntrada + minutosTolerancia), 0, 0);
         log.trace("Hora limite de entrada: {}", horaLimiteEntrada);
 
-        if (!tipoRegistro) {
-            log.info("Registrando de salida...");
-
-            switch(registro.getStatus().getCodigo())
-            {
-                case VACACIONES:
-                    registro.setStatus(this.estatusDAO.buscarPorCodigo(A_TIEMPO));
-                    registro.setFechaEntrada(fechaActual);
-                    registro.setFechaSalida(null);
-                    break;
-
-                case DESCANSO:
-                        registroDiaNoLaboralODescanso(empleado, registro); 
-                    break;
-
-                default:
-                    registro.setFechaSalida(fechaActual);   
+        if (sinRegistro) {
+        	log.info("Registrando de entrada...");
+            registro = RegistroBL.validarConfiguracion(empleado, horaLimiteEntrada, fechaActual);
+            if (empleado.getEmpleadoConfiguracion().getAsistenciaDiaNoLaboral() != null && 
+                    empleado.getEmpleadoConfiguracion().getAsistenciaDiaNoLaboral() && 
+                    EmpleadoBL.empleadoAsisteEnDiaDescanso(empleado)) {
+                registro.setStatus(this.estatusDAO.buscarPorCodigo(ASISTENCIA_DIA_NO_LABORAL));
             }
+            this.registroDAO.guardar(registro);
+            log.info("Entrada registrada correctamente");
 
-            this.registroDAO.actualizar(registro);
-            log.info("Salida registrada correctamente");
+            this.enviarNotificacion(empleado, horaLimiteEntrada);
+            
             return;
         }
         
-        log.info("Registrando de entrada...");
-        registro = RegistroBL.validarConfiguracion(empleado, horaLimiteEntrada, fechaActual);
-        if (empleado.getEmpleadoConfiguracion().getAsistenciaDiaNoLaboral() != null && 
-                empleado.getEmpleadoConfiguracion().getAsistenciaDiaNoLaboral() && 
-                EmpleadoBL.empleadoAsisteEnDiaDescanso(empleado)) {
-            registro.setStatus(this.estatusDAO.buscarPorCodigo(ASISTENCIA_DIA_NO_LABORAL));
-        }
-        this.registroDAO.guardar(registro);
-        log.info("Entrada registrada correctamente");
+        log.info("Registrando de salida...");
 
-        this.enviarNotificacion(empleado, horaLimiteEntrada);
+        switch(registro.getStatus().getCodigo())
+        {
+            case VACACIONES:
+                registro.setStatus(this.estatusDAO.buscarPorCodigo(A_TIEMPO));
+                registro.setFechaEntrada(fechaActual);
+                registro.setFechaSalida(null);
+                break;
+
+            case DESCANSO:
+                    registroDiaNoLaboralODescanso(empleado, registro); 
+                break;
+
+            default:
+                registro.setFechaSalida(fechaActual);   
+        }
+
+        this.registroDAO.actualizar(registro);
+        log.info("Salida registrada correctamente");
     }
+    
+    public void registrarHoraComida(DetEmpleado empleado, Date fechaActual)
+    throws SGPException {
+		Date entradaInicio = new Date(fechaActual.getTime());
+		Date entradaFin = new Date(fechaActual.getTime());
+		
+		DateUtil.resetTime(entradaInicio);
+		DateUtil.setTime(entradaFin, 23, 59, 59, 999);
+		
+		DetRegistro asistencia = this.registroDAO.buscarPorDia(empleado.getIdEmpleado(), entradaInicio, entradaFin);
+		
+		if(asistencia == null || asistencia.getIdRegistro() == null)
+			throw new SGPException("El empleado no ha registrado su asistencia.");
+		
+		if(asistencia.getComidaInicio() == null)
+			asistencia.setComidaInicio(LocalTime.now());
+		else
+			asistencia.setComidaFin(LocalTime.now());
+		
+		this.registroDAO.actualizar(asistencia);
+	}
     
     public void enviarNotificacion(DetEmpleado empleado, Date horaLimiteEntrada)
     {
@@ -307,5 +330,4 @@ public class RegistroAsistenciaBL {
         return esDiaLaboral;
 
     }
-    
 }
