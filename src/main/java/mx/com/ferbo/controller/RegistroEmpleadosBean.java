@@ -2,6 +2,7 @@ package mx.com.ferbo.controller;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
@@ -223,6 +224,9 @@ public class RegistroEmpleadosBean implements Serializable {
             prestamo = new DetPrestamo();
             this.activo = Boolean.TRUE;
             zonasSalario = zonaSalarioDAO.buscarTodos();
+            percepcionEmpleado = new DetPercepcionEmpleado();
+            percepcionEmpleado.setEmpleado(new DetEmpleado());
+            nuevaPercepcionEmpleado();
             
             consultaEmpleados();
     	} catch(Exception ex) {
@@ -344,7 +348,7 @@ public class RegistroEmpleadosBean implements Serializable {
     public void calcularPeriodoVacacional() {
     	
     	try {
-    		EmpleadoBL.generarAnioVacaciones(empleado);
+    		EmpleadoBL.generarAnioVacaciones(this.empleado);
     	} catch(SGPException ex) {
     		log.info("Problema para generar el periodo vacacional: {}", ex.getMessage());
     	} catch(Exception ex) {
@@ -380,6 +384,7 @@ public class RegistroEmpleadosBean implements Serializable {
         this.percepcionEmpleado.setEmpleado(this.empleado);
         this.percepcionEmpleado.setActivo(true);
         this.percepcionEmpleado.setPercepcion(new CatPercepcion());
+        this.percepcionEmpleado.setValor(BigDecimal.valueOf(0.00));
         this.percepcion = null;
     }
     
@@ -986,6 +991,12 @@ public class RegistroEmpleadosBean implements Serializable {
     public Integer diasVacacionesTomados(DetVacaciones periodo) {
     	Integer diasTomados = periodo.getDiasTomados();
     	Integer diasRegistro = 0;
+
+        List<DetRegistroVacaciones> registroVacaciones = periodo.getRegistroVacaciones();
+
+        if (registroVacaciones == null || registroVacaciones.isEmpty()) {
+            return 0;
+        }
     	
     	for(DetRegistroVacaciones registroV : periodo.getRegistroVacaciones()) {
     		

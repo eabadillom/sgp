@@ -1,6 +1,9 @@
 package mx.com.ferbo.business.registro;
 
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -296,7 +299,8 @@ public class RegistroBL implements Serializable
         	if(registro == null) {
         		registro = new DetRegistro();
                 registro.setEmpleado(incidencia.getEmpleado());
-                Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia), DateUtil.getDia(dia), horaEntrada, 0, 0, 0);
+                LocalDate fechaRegistro = LocalDate.now(ZoneId.of("-06:00"));
+				Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia), DateUtil.getDia(dia), horaEntrada, 0, 0, 0);
                 log.trace("Dia hora entrada: {}", registroEntrada);
                 registro.setFechaEntrada(registroEntrada);
 
