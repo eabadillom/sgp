@@ -356,7 +356,6 @@ public class RegistroBL implements Serializable
 			DetRegistro registro = new DetRegistro();
 			registro.setEmpleado(empleado);
 			registro.setStatus(EstatusRegistroBL.estatusIncapacidad());
-
 			registro.setFecha(dia);
 			
 			Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia),
