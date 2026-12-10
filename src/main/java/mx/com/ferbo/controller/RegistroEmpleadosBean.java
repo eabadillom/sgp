@@ -482,8 +482,8 @@ public class RegistroEmpleadosBean implements Serializable {
             mensaje = ex.getMessage();
             severity = FacesMessage.SEVERITY_WARN;
         } catch (Exception ex) {
-            log.error("Problema para desactivar información del empleado...", ex);
-            mensaje = "Problema para dar de baja al empleado.";
+            log.error("Problema para guardar información del empleado...", ex);
+            mensaje = "Problema para guardar al empleado.";
             severity = FacesMessage.SEVERITY_ERROR;
         } finally {
             message = new FacesMessage(severity, titulo, mensaje);
