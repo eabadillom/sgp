@@ -482,8 +482,8 @@ public class RegistroEmpleadosBean implements Serializable {
             mensaje = ex.getMessage();
             severity = FacesMessage.SEVERITY_WARN;
         } catch (Exception ex) {
-            log.error("Problema para guardar información del empleado...", ex);
-            mensaje = "Problema para guardar al empleado.";
+            log.error("Problema para desactivar información del empleado...", ex);
+            mensaje = "Problema para dar de baja al empleado.";
             severity = FacesMessage.SEVERITY_ERROR;
         } finally {
             message = new FacesMessage(severity, titulo, mensaje);
@@ -627,6 +627,31 @@ public class RegistroEmpleadosBean implements Serializable {
         String sNumeroEmpleado = null;
         int numeroEmpleado = -1;
         try {
+
+            if (this.empleado.getDomicilio().getAsentamiento().getKey().getId() == null) {
+                log.error("El domicilio del empleado no se asigno correctamente");
+                throw new SGPException("El empleado debe tener asignado un domicilio");
+            }
+
+            String calle = this.empleado.getDomicilio().getCalle();
+
+            if (calle == null || "".equalsIgnoreCase(calle)) {
+                log.error("La calle del empleado no está registada");
+                throw new SGPException("El domicilio del empleado debe tener asignada una calle");
+            }
+
+            if ("".equalsIgnoreCase(this.empleado.getDomicilio().getNumeroExterior())) {
+                log.error("El domicilio del empleado no tiene asignado un número exterior");
+                throw new  SGPException("El domicilio del empleado debe tener un número exterior");
+            }
+
+            Integer numeroDomicilio = Integer.valueOf(this.empleado.getDomicilio().getNumeroExterior());
+
+            if (numeroDomicilio <= 0) {
+                log.error("El domicilio del empleado no tiene asignado un número exterior válido");
+                throw new  SGPException("El domicilio del empleado debe tener un número exterior válido");
+            }
+
             this.empleado.setPercepcionesEmpleado(this.percepcionesEmpleado);
 
             if (this.datoEmpresa.getFechaIngreso() == null) {
@@ -1217,6 +1242,9 @@ public class RegistroEmpleadosBean implements Serializable {
     }
 
     public DetPercepcionEmpleado getPercepcionEmpleado() {
+        if (percepcionEmpleado.getValor() != null && percepcionEmpleado.getValor().compareTo(BigDecimal.ZERO ) == 0){
+            percepcionEmpleado.setValor(null);
+        }
         return percepcionEmpleado;
     }
 
