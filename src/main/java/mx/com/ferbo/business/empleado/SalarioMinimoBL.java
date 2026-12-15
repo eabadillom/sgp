@@ -15,7 +15,6 @@ import mx.com.ferbo.model.CatSalarioMinimo;
 import mx.com.ferbo.model.CatZonaSalario;
 import mx.com.ferbo.model.DetEmpleado;
 import mx.com.ferbo.model.DetSalarioDiario;
-import mx.com.ferbo.util.DateUtil;
 import mx.com.ferbo.util.SGPException;
 
 public class SalarioMinimoBL {
