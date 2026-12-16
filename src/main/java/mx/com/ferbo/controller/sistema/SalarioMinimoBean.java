@@ -58,6 +58,7 @@ public class SalarioMinimoBean implements Serializable {
         empleadoDAO = new EmpleadoDAO();
         salario = new CatSalarioMinimo();
         zonaSalarioDAO = new ZonaSalarioDAO();
+        salarioDiario = new DetSalarioDiario();
     }
 
     @PostConstruct
@@ -68,6 +69,8 @@ public class SalarioMinimoBean implements Serializable {
         this.salarioSugerido = new BigDecimal("0.00");
         this.empleado = EmpleadoBL.build();
         zonasSalario = zonaSalarioDAO.buscarTodos();
+        salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+        salarioDiario.setZonaGeografica(new CatZonaSalario());
     }
 
     public void nuevo() {
@@ -250,8 +253,6 @@ public class SalarioMinimoBean implements Serializable {
     
     public void nuevoSalarioDiario(DetEmpleado empleado) {
         this.empleado = empleado;
-        this.salarioDiario = new DetSalarioDiario();
-        this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
     }
     
     public void agregarSalarioDiario() {
@@ -353,6 +354,9 @@ public class SalarioMinimoBean implements Serializable {
         this.salarioSugerido = new BigDecimal("0.00");
         this.salarioGeneral = false;
         this.salarioFrontera = false;
+        this.salarioDiario = new DetSalarioDiario();
+        this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+        this.salarioDiario.setZonaGeografica(new CatZonaSalario());
     }
 
     public List<CatSalarioMinimo> getSalarios() {
