@@ -17,6 +17,13 @@
 													<p:ajax process="@this" />
 												</p:datePicker>
 											</span>
+											<span>
+												<p:selectOneMenu id="zona" value="#{registroEmpleadosBean.salarioDiario.zonaGeografica}" converter="entityConverter" autoWidth="false">
+													<f:selectItem itemLabel="--Seleccione una zona geográfica--" itemValue="#{null}"/>
+													<f:selectItems value="#{registroEmpleadosBean.zonasSalario}" var="zona" itemLabel="#{zona.nombre}" itemValue="#{zona}"/>
+													<p:ajax process="@this"/>
+												</p:selectOneMenu>
+											</span>
 										</div>
 										<div>
 												<p:commandButton icon="pi pi-plus" value="Agregar" process="@this" update="form:panelDialogEmpleado form:dlg-salario form:dlSalariosDiarios" actionListener="#{registroEmpleadosBean.agregarSalarioDiario()}" onstart="PF('statusInfoDialog').show();" oncomplete="PF('statusInfoDialog').hide();"/>
@@ -35,7 +42,7 @@
 	                               					</f:facet>
 	                               				</p:cellEditor>
 	                               			</p:column>
-	                               			<p:column headerText="Fecha" sortable="true" sortBy="#{sd.fechaRegistro}">
+	                               			<p:column headerText="Vigente desde" sortable="true" sortBy="#{sd.fechaRegistro}">
 	                               				<p:cellEditor>
 	                               					<f:facet name="output">
 	                               						<p:outputLabel value="#{sd.fechaRegistro}">

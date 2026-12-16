@@ -8,10 +8,12 @@ import java.util.Objects;
 import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
@@ -36,6 +38,10 @@ public class DetSalarioDiario implements Serializable {
 	
 	@Column(name = "fh_registro")
 	private Date fechaRegistro;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "cd_zona", referencedColumnName = "cd_zona") 
+	private CatZonaSalario zonaGeografica;
 	
 	public DetSalarioDiario() {
 	}
@@ -49,21 +55,32 @@ public class DetSalarioDiario implements Serializable {
 
 	@Override
 	public int hashCode() {
-		if(this.id == null)
+		if(this.id == null){
 			return System.identityHashCode(this);
+		}
 		return Objects.hash(id);
 	}
 
 	@Override
 	public boolean equals(Object obj) {
-		if (this == obj)
+		if (this == obj) {
 			return true;
-		if (obj == null)
+		}
+			
+		if (obj == null) {
 			return false;
-		if (getClass() != obj.getClass())
+		}
+			
+		if (getClass() != obj.getClass()) {
 			return false;
-		DetSalarioDiario other = (DetSalarioDiario) obj;
-		return Objects.equals(id, other.id);
+		}
+			
+		DetSalarioDiario other = (DetSalarioDiario) obj; 
+		if (this.id == null || other.id == null) {
+			return Objects.equals(System.identityHashCode(this), System.identityHashCode(other)) ;
+		}
+		
+		return Objects.equals(this.id, other.id);
 	}
 
 	@Override
@@ -103,7 +120,15 @@ public class DetSalarioDiario implements Serializable {
 	public void setFechaRegistro(Date fechaRegistro) {
 		this.fechaRegistro = fechaRegistro;
 	}
-	
+
+	public CatZonaSalario getZonaGeografica() {
+		return zonaGeografica;
+	}
+
+	public void setZonaGeografica(CatZonaSalario zonaGeografica) {
+		this.zonaGeografica = zonaGeografica;
+	}
+
 	/* Elementos del patrón Builder */
 	public static final class Builder {
 		private Integer id;

@@ -2,6 +2,8 @@ package mx.com.ferbo.controller.sistema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -24,6 +26,8 @@ import mx.com.ferbo.model.CatSalarioMinimo;
 import mx.com.ferbo.model.CatZonaSalario;
 import mx.com.ferbo.model.DetEmpleado;
 import mx.com.ferbo.model.DetSalarioDiario;
+import mx.com.ferbo.util.DateUtil;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.SGPException;
 
 @Named(value = "salarioMinBean")
@@ -136,6 +140,60 @@ public class SalarioMinimoBean implements Serializable {
         }
     }
 
+    private DetSalarioDiario getUltimoRegistrado(DetEmpleado empleado) {
+
+        DetSalarioDiario salario = null;
+
+        Date mayor = DateUtil.now();
+        DateUtil.setAnio(mayor,1999);
+        DateUtil.setMes(mayor, 12);
+        DateUtil.setDia(mayor, 31);
+
+        Date fechaRegistro = null;
+
+        for (int i = 0; i < empleado.getDatoEmpresa().getSalariosDiarios().size(); i++) {
+            fechaRegistro = empleado.getDatoEmpresa().getSalariosDiarios().get(i).getFechaRegistro();
+            if (mayor.before(fechaRegistro)) {
+                mayor = new Date(fechaRegistro.getTime());
+                salario = empleado.getDatoEmpresa().getSalariosDiarios().get(i);
+            }
+        }
+
+        return salario;
+    }
+    
+    public BigDecimal getUltimoImporte(DetEmpleado empleado) {
+        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
+            return BigDecimal.valueOf(0.00);
+        }
+
+        DetSalarioDiario salario = getUltimoRegistrado(empleado);
+        
+        return salario.getImporte();
+    }
+    
+    public String getUltimaVigencia(DetEmpleado empleado) {
+        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
+            return "";
+        }
+
+        DetSalarioDiario salario = getUltimoRegistrado(empleado);
+
+        Date fecha = salario.getFechaRegistro();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
+        return  sdf.format(fecha);
+    }
+
+    public String getUltimaZona(DetEmpleado empleado) {
+        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
+            return "";
+        }
+
+        DetSalarioDiario salario = getUltimoRegistrado(empleado);
+
+        return salario.getZonaGeografica().getNombre();
+    }
+
     public void eliminar() {
         FacesMessage message = null;
         Severity severity = null;
@@ -191,16 +249,70 @@ public class SalarioMinimoBean implements Serializable {
     }
     
     public void nuevoSalarioDiario(DetEmpleado empleado) {
+        this.empleado = empleado;
         this.salarioDiario = new DetSalarioDiario();
+        this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
     }
     
     public void agregarSalarioDiario() {
     	try {
+            validar(this.salarioDiario);
+            validarExistencia(this.empleado, this.salarioDiario);
+            SalarioMinimoBL.validarContra(salario, this.salarioDiario);
 			EmpleadoBL.agregarSalarioDiario(this.empleado, this.salarioDiario);
 			this.salarioDiario = new DetSalarioDiario.Builder().build();
+            this.salarioDiario = new DetSalarioDiario();
+            this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+            this.salarioDiario.setZonaGeografica(null);
 		} catch (SGPException ex) {
 			log.error("Hubo un problema para agregar el salario diario...", ex);
-		}
+            FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Salario diario", ex.getMessage());
+		} finally {
+            PrimeFaces.current().ajax().update("form:messages");
+        }
+    }
+
+    public void validar(DetSalarioDiario salarioDiario) throws SGPException {
+        if (salarioDiario == null) {
+            throw new SGPException("El salario diario no debe estar vacío");
+        }
+
+        if (salarioDiario.getImporte() == null || salarioDiario.getImporte().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new SGPException("El importe del salario debe ser mayor a cero");
+        }
+
+        if (salarioDiario.getFechaRegistro() == null) {
+            throw new SGPException("El salario diario debe tener una fecha de vigencia");
+        }
+
+        if (salarioDiario.getZonaGeografica() == null) {
+            throw new SGPException("El salario diario debe tener una zona geográfica");
+        }
+    }
+
+    public void validarExistencia (DetEmpleado empleado, DetSalarioDiario salarioDiario) throws SGPException {
+
+        List<DetSalarioDiario> salarios = empleado.getDatoEmpresa().getSalariosDiarios();
+
+        if (salarios.isEmpty()) {
+            return;
+        }
+ 
+        for (DetSalarioDiario salario : salarios) {
+            if (salarioDiario.getImporte().compareTo(salario.getImporte()) == 0) {
+                throw new SGPException("El empleado ya tiene registrado un salario diario con el mismo importe.");
+            }
+            
+            if (salarioDiario.getFechaRegistro().compareTo(salario.getFechaRegistro()) == 0) {
+                throw new SGPException("El empleado ya tiene registrado un salario diario con la misma fecha de vigencia.");
+            }
+        }
+
+        DetSalarioDiario salario = getUltimoRegistrado(empleado);
+
+        if (salarioDiario.getFechaRegistro().compareTo(salario.getFechaRegistro()) >= 0 && salarioDiario.getImporte().compareTo(salario.getImporte()) < 0) {
+            throw new SGPException("El salario diario que intenta registrar no puede ser menor al último salario registrado en el sistema.");
+        } 
     }
 
     public void actualizarSalarios() {
