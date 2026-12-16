@@ -267,7 +267,8 @@ public class NominaSemanalBean implements Serializable {
     	}
     }
     
-    public DetNomina procesaEmpleado(DetEmpleado empleado) {
+    public DetNomina procesaEmpleado(DetEmpleado empleado)
+    throws SGPException {
     	DetNomina nomina = null;
     	NominaSemanalBL nominaSemanalBO = null;
     	

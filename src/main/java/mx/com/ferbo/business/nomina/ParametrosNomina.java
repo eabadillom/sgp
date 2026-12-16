@@ -167,7 +167,7 @@ public class ParametrosNomina {
 		this.incidenciaInicio = DateUtil.addDay(this.periodoInicio, this.desfaseIncidencias);
 		this.incidenciaFin    = DateUtil.addDay(this.periodoFin, this.desfaseIncidencias);
 		
-		DateUtil.setTime(this.incidenciaFin, 23, 59, 59);
+//		DateUtil.setTime(this.incidenciaFin, 23, 59, 59);
 		
 		try {
 			log.info("[UI] Periodo de incidencias: {} al {}", DateUtil.getString(this.incidenciaInicio, DateUtil.FORMATO_E_DD_MM_YYYY), DateUtil.getString(this.incidenciaFin, DateUtil.FORMATO_E_DD_MM_YYYY));

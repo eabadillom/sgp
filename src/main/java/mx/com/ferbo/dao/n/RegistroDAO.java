@@ -114,8 +114,8 @@ public class RegistroDAO extends BaseDAO<DetRegistro, Integer> {
             em = this.getEntityManager();
             modelList = em.createNamedQuery("DetRegistro.findByEmpleadoPeriodo", modelClass)
                     .setParameter("idEmpleado", idEmpleado)
-                    .setParameter("fechaEntrada", fechaEntrada)
-                    .setParameter("fechaSalida", fechaSalida)
+                    .setParameter("fechaInicio", fechaEntrada)
+                    .setParameter("fechaFin", fechaSalida)
                     .getResultList();
 
             for (DetRegistro r : modelList) {

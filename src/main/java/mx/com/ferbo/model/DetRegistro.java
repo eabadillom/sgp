@@ -34,7 +34,7 @@ import javax.persistence.TemporalType;
     @NamedQuery(name = "DetRegistro.findByYear", query = "SELECT d FROM DetRegistro d INNER JOIN d.empleado e INNER JOIN d.status ce WHERE d.fechaEntrada LIKE :fechaEntrada"),
     @NamedQuery(name = "DetRegistro.findByNomina", query = "SELECT d FROM DetRegistro d INNER JOIN d.empleado e INNER JOIN d.status ce WHERE d.fechaEntrada BETWEEN :fechaEntrada AND :fechaSalida"),
     @NamedQuery(name = "DetRegistro.findByIdEmpleadoPeriodo", query = "SELECT d FROM DetRegistro d INNER JOIN d.empleado e INNER JOIN d.status ce WHERE d.empleado.idEmpleado = :idEmpleado AND d.fechaEntrada BETWEEN :periodoInicio AND :periodoFin"),
-    @NamedQuery(name = "DetRegistro.findByEmpleadoPeriodo", query = "SELECT d FROM DetRegistro d WHERE d.empleado.idEmpleado = :idEmpleado AND d.fechaEntrada BETWEEN :fechaEntrada AND :fechaSalida ORDER BY d.fechaEntrada"),
+    @NamedQuery(name = "DetRegistro.findByEmpleadoPeriodo", query = "SELECT d FROM DetRegistro d WHERE d.empleado.idEmpleado = :idEmpleado AND d.fecha BETWEEN :fechaInicio AND :fechaFin ORDER BY d.fecha"),
     @NamedQuery(name = "DetRegistro.findByIdEmplActivo", query = "SELECT d FROM DetRegistro d INNER JOIN d.empleado e INNER JOIN d.status ce WHERE e.idEmpleado = :idEmp AND e.activo = 1 AND d.fechaEntrada LIKE :fechaEntrada"),
     @NamedQuery(name = "DetRegistro.findByIdEmpleadoAndFecha", query = "SELECT r FROM DetRegistro r WHERE r.empleado.idEmpleado = :idEmpleado AND (r.fechaEntrada BETWEEN :fechaEntradaInicio AND :fechaEntradaFin)"),
     @NamedQuery(name = "DetRegistro.findToday", query = "SELECT d FROM DetRegistro d INNER JOIN d.empleado e INNER JOIN d.status ce WHERE e.idEmpleado = :idEmp AND e.activo = 1 AND (d.fechaEntrada BETWEEN :inicioDia and :finDia) ORDER BY d.fechaEntrada"),
@@ -119,6 +119,7 @@ public class DetRegistro implements Serializable {
         this.idRegistro = idRegistro;
     }
     
+    @Deprecated
     public DetRegistro(Integer idRegistro, Date fechaEntrada, Date fechaSalida, Integer idEstatus, String descripcionEstatus) {
         this.idRegistro = idRegistro;
         this.fechaEntrada = fechaEntrada;
@@ -126,11 +127,20 @@ public class DetRegistro implements Serializable {
         this.status = new CatEstatusRegistro(idEstatus, descripcionEstatus, (short) 0);
     }
     
+    @Deprecated
     public DetRegistro(Integer idRegistro, Date fechaEntrada, Date fechaSalida, CatEstatusRegistro status) {
     	this.idRegistro = idRegistro;
         this.fechaEntrada = fechaEntrada;
         this.fechaSalida = fechaSalida;
         this.status = status;
+    }
+    
+    public DetRegistro(Integer idRegistro, Date fecha, Date fechaEntrada, Date fechaSalida, CatEstatusRegistro status) {
+    	this.idRegistro = idRegistro;
+    	this.fecha = fecha;
+    	this.fechaEntrada = fechaEntrada;
+    	this.fechaSalida = fechaSalida;
+    	this.status = status;
     }
     
     public Integer getIdRegistro() {

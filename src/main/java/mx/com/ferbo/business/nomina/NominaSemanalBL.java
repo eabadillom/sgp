@@ -5,9 +5,11 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -657,29 +659,59 @@ public class NominaSemanalBL extends NominaBL {
 		return listaNominaDelMes;
 	}
 	
-	public static Map<String, DetRegistro> getAsistencias(DetEmpleado empleado, ParametrosNomina parametros) {
-		Map<String, DetRegistro> mapAsistencias   = null;
-		List<DetRegistro>        listaAsistencias = null;
-		List<CatEstatusRegistro> statusRegistros  = null;
+	/**Este método busca dentro de la tabla det_registro la lista de asistencia, ausencias e
+	 * incidencias del empleado, dentro del periodo comprendido entre parametros.incidenciaInicio
+	 * y parametros.incidenciaFin. En caso de que algún día comprendido en este periodo NO
+	 * se encuentre en listaAsistencias, el método completará los registros (huecos) que
+	 * no se contabilizaron en la asistencia del empleado.
+	 * @param empleado
+	 * @param parametros
+	 * @return
+	 * @throws SGPException
+	 */
+	public static Map<String, DetRegistro> getAsistencias(DetEmpleado empleado, ParametrosNomina parametros)
+	throws SGPException {
+		Map<String, DetRegistro> mapAsistencias              = null;
+		List<DetRegistro>        listaAsistencias            = null;
+		List<CatEstatusRegistro> statusRegistros             = null;
 		
-		RegistroDAO              registroDAO      = null;
-		String                   diaSemana        = null;
-		Date                     diaNLEntrada     = null;
-		Date                     diaNLSalida      = null;
-		CatEstatusRegistro       statusDescanso   = null;
-		Date                     incidenciaInicio = null;
-		Date                     incidenciaFin    = null;
+		RegistroDAO              registroDAO                 = null;
+		String                   diaSemana                   = null;
+		Date                     diaNL                       = null;
+		Date                     diaNLEntrada                = null;
+		Date                     diaNLSalida                 = null;
+		CatEstatusRegistro       status                      = null;
+		CatEstatusRegistro       statusDescanso              = null;
+		CatEstatusRegistro       statusDescansoObligatorio   = null;
+		CatEstatusRegistro       statusDescansoNoObligatorio = null;
+		Date                     incidenciaInicio            = null;
+		Date                     incidenciaFin               = null;
 		
 		statusRegistros = parametros.getStatusRegistros();
 		
 		statusDescanso = statusRegistros.stream()
 				.filter(s -> "D".equalsIgnoreCase(s.getCodigo()))
 				.findFirst()
-				.get();
+				.orElseThrow(() -> new SGPException("El registro de asistencia / incidencia no tiene un status definido (D)."));
+		
+		statusDescansoObligatorio = statusRegistros.stream()
+				.filter(s -> "O".equalsIgnoreCase(s.getCodigo()))
+				.findFirst()
+				.orElseThrow(() -> new SGPException("El registro de asistencia / incidencia no tiene un status definido (O)."));
+		
+		statusDescansoNoObligatorio = statusRegistros.stream()
+				.filter(s -> "N".equalsIgnoreCase(s.getCodigo()))
+				.findFirst()
+				.orElseThrow(() -> new SGPException("El registro de asistencia / incidencia no tiene un status definido (N)."));
 		
 		mapAsistencias = new HashMap<String, DetRegistro>();
 		registroDAO = new RegistroDAO();
 		
+		
+		/*Si el empleado se dió de alta a medio periodo, se toma como inicio del periodo de incidencias
+		 * la fecha de ingreso del empleado. En caso contrario, la fecha de inicio del periodo de
+		 * incidencias corresponde al valor de parametros.incidenciaInicio. 
+		 * */
 		if(DateUtil.isDateBetween(empleado.getDatoEmpresa().getFechaIngreso(), parametros.getIncidenciaInicio(), parametros.getIncidenciaFin()))
 			incidenciaInicio = new Date(empleado.getDatoEmpresa().getFechaIngreso().getTime());
 		else
@@ -687,6 +719,9 @@ public class NominaSemanalBL extends NominaBL {
 		
 		incidenciaFin = new Date(parametros.getIncidenciaFin().getTime());
 		
+		/**Busca en el registro del empleado (DET_REGISTRO) la asistencia, incapacidades, vacaciones y otros registros de incidencia.
+		 * Almacena esta lista en un map para su posterior tratamiento en el cálculo de nómina. 
+		 * */
 		listaAsistencias = registroDAO.buscar(empleado.getIdEmpleado(), incidenciaInicio, incidenciaFin);
 		for(DetRegistro registro : listaAsistencias) {
 			diaSemana = DateUtil.getDiaSemana(registro.getFechaEntrada());
@@ -695,9 +730,24 @@ public class NominaSemanalBL extends NominaBL {
 			mapAsistencias.put(diaSemana, registro);
 		}
 		
-		
-		//Revisión de días no laborables.
+		/*Revisión de días no laborables.
+		 * Si la listaAsistencias NO tiene días no laborales (obligatorios o no obligatorios), el
+		 * siguiente bucle for debería buscar dentro del catálogo de días no laborales y verificar
+		 * si en el periodo de evaluación (parametros.periodoInicio y parametros.periodoFin) existe
+		 * algún día no laboral.
+		 * 
+		 * En caso de encontrarlo y que ese día NO se encuentre en listaAsistencias, el bucle
+		 * agregará a mapAsistencias un registro (sin guardarlo) para que el proceso de nómina pueda
+		 * realizar sus cálculos con las asistencias / incidencias completas.
+		 */
 		for(CatDiaNoLaboral dia : parametros.getDiasNoLaborales()) {
+			
+			/*Si el día no laboral es anterior a la fecha de ingreso del empleado, no realiza
+			 * ninguna verificación.
+			 * */
+			if(dia.getFecha().compareTo(empleado.getDatoEmpresa().getFechaIngreso()) <= 0)
+				continue;
+			
 			log.info("Dia no laboral encontrado: {}", dia);
 			diaSemana = DateUtil.getDiaSemana(dia.getFecha());
 			if(mapAsistencias.containsKey(diaSemana)) {
@@ -705,15 +755,74 @@ public class NominaSemanalBL extends NominaBL {
 				continue;
 			}
 			
+			diaNL = new Date(dia.getFecha().getTime());
 			diaNLEntrada = new Date(dia.getFecha().getTime());
 			diaNLSalida = new Date(dia.getFecha().getTime());
 			
-			mapAsistencias.put(diaSemana, new DetRegistro(null, diaNLEntrada, diaNLSalida, statusDescanso));
+			if(dia.getOficial())
+				status = statusDescansoObligatorio;
+			else
+				status = statusDescansoNoObligatorio;
+			
+			mapAsistencias.put(diaSemana, new DetRegistro(null, diaNL, diaNLEntrada, diaNLSalida, status));
+		}
+		
+		/**Revisión de días de descanso del empleado.
+		 * Si la listaAsistencias NO tiene días de descanso, el siguiente bucle for debería buscar
+		 * dentro de la configuración del empleado (datoEmpresa) y verificar si tiene asignados sus
+		 * días de descanso. En caso de tener algún día de descanso configurado y listaAsistencia
+		 * no lo tiene entre sus elementos, se agrega al HashMap un registro (sin guardarlo) para
+		 * que el proceso de nómina pueda realizar sus cálculos con las asistencias / incidencias
+		 * completas.
+		 */
+		Date fin = new Date(incidenciaFin.getTime());
+		for(Date inicio = new Date(incidenciaInicio.getTime()); inicio.compareTo(fin) <= 0; inicio = DateUtil.addDay(inicio, 1)) {
+			
+			/*Si la fecha "inicio" es anterior a la fecha de ingreso del empleado, no realiza ninguna
+			 * verificación, debido a que el empleado NO puede tener días de descanso antes de
+			 * iniciar su relación laboral con la empresa.*/
+			if(inicio.compareTo(empleado.getDatoEmpresa().getFechaIngreso()) <= 0)
+				continue;
+			
+			if(esDiaDescanso(empleado, inicio) == false)
+				continue;
+			
+			diaSemana = DateUtil.getDiaSemana(inicio);
+			if(mapAsistencias.containsKey(diaSemana))
+				continue;
+			
+			mapAsistencias.put(diaSemana, new DetRegistro(null, inicio, inicio, inicio, statusDescanso));
 		}
 		
 		log.info("Mapa de asistencias: {}", mapAsistencias);
 		
 		return mapAsistencias;
+	}
+	
+	public static synchronized Boolean esDiaDescanso(DetEmpleado empleado, Date fecha) {
+		Boolean esDiaDescanso = Boolean.FALSE;
+		
+		Set<String> diasDescanso = new HashSet<String>();
+		
+		if(empleado.getDatoEmpresa().getDiaLunes() == false)
+			diasDescanso.add(DateUtil.PROP_CD_LUNES);
+		if(empleado.getDatoEmpresa().getDiaMartes() == false)
+			diasDescanso.add(DateUtil.PROP_CD_MARTES);
+		if(empleado.getDatoEmpresa().getDiaMiercoles() == false)
+			diasDescanso.add(DateUtil.PROP_CD_MIERCOLES);
+		if(empleado.getDatoEmpresa().getDiaJueves() == false)
+			diasDescanso.add(DateUtil.PROP_CD_JUEVES);
+		if(empleado.getDatoEmpresa().getDiaViernes() == false)
+			diasDescanso.add(DateUtil.PROP_CD_VIERNES);
+		if(empleado.getDatoEmpresa().getDiaSabado() == false)
+			diasDescanso.add(DateUtil.PROP_CD_SABADO);
+		if(empleado.getDatoEmpresa().getDiaDomingo() == false)
+			diasDescanso.add(DateUtil.PROP_CD_DOMINGO);
+		
+		if(diasDescanso.contains(DateUtil.getDiaSemana(fecha)))
+			esDiaDescanso = Boolean.TRUE;
+		
+		return esDiaDescanso;
 	}
 	
 	/**Con base en los días que el empleado tenga asignados para laborar (Lunes a Viernes, o Lunes a Sábado)<br>
