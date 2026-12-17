@@ -300,7 +300,8 @@ public class RegistroBL implements Serializable
         	if(registro == null) {
         		registro = new DetRegistro();
                 registro.setEmpleado(incidencia.getEmpleado());
-                Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia), DateUtil.getDia(dia), horaEntrada, 0, 0, 0);
+				registro.setFecha(dia);
+				Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia), DateUtil.getDia(dia), horaEntrada, 0, 0, 0);
                 log.trace("Dia hora entrada: {}", registroEntrada);
                 registro.setFechaEntrada(registroEntrada);
 
@@ -355,6 +356,7 @@ public class RegistroBL implements Serializable
 			DetRegistro registro = new DetRegistro();
 			registro.setEmpleado(empleado);
 			registro.setStatus(EstatusRegistroBL.estatusIncapacidad());
+			registro.setFecha(dia);
 			
 			Date registroEntrada = DateUtil.getDateTime(DateUtil.getAnio(dia), DateUtil.getMes(dia),
 					DateUtil.getDia(dia), horaEntrada, 0, 0, 0);

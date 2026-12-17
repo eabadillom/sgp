@@ -100,27 +100,32 @@
 	            			<p:outputLabel value="Empleados" />
 	            		</f:facet>
 	            		<div class="ui-fluid formgrid grid">
-	            			<div class="col-12 md:col-6">
+	            			<div class="col-6 md:col-4">
 	            				<div style="padding: 0.5rem;">
 		            				<p:outputLabel value="#{empleado.nombre} #{empleado.primerAp} #{empleado.segundoAp}" />
 	            				</div>
 	            			</div>
-	            			<div class="col-6 md:col-3">
+	            			<div class="col-3 md:col-2">
 	            				<div style="padding: 0.5rem;">
-		            				<p:outputLabel style="vertical-alin: middle" value="#{empleado.datoEmpresa.zona.nombre}" />
+		            				<p:outputLabel style="vertical-alin: middle" value="#{salarioMinBean.getUltimaZona(empleado)}" />
 	            				</div>
 	            			</div>
 	            			<div class="col-3 md:col-2">
 	            				<div style="padding: 0.5rem;" align="right">
-			            			<p:outputLabel value="#{empleado.datoEmpresa.salarioDiario}">
+			            			<p:outputLabel value="#{salarioMinBean.getUltimoImporte(empleado)}">
 			                    		<f:convertNumber type="currency" />
 			                    	</p:outputLabel>
 	            				</div>
 	            			</div>
+					        <div class="col-3 md:col-3">
+                                    <div style="padding: 0.5rem;" align="right">            
+                                            <p:outputLabel value="#{salarioMinBean.getUltimaVigencia(empleado)}">
+                                            </p:outputLabel>
+						            </div>
+                            </div>
 	            			<div class="col-3 md:col-1">
 	            				<div align="right">
 			            			<p:commandButton icon="pi pi-pencil" process="@this" update="form:dlg-salario" actionListener="#{salarioMinBean.nuevoSalarioDiario(empleado)}" oncomplete="PF('dlgSalario').show();">
-			                    		<f:setPropertyActionListener value="#{empleado}" target="#{salarioMinBean.empleado}"></f:setPropertyActionListener>
 			                    	</p:commandButton>
 	            				</div>
 	            			</div>
@@ -142,28 +147,29 @@
 				<p:outputPanel id="dlg-salario" styleClass="ui-fluid">
 					<p:panel id="pnlSalario" header="#{salarioMinBean.empleado.nombre} #{salarioMinBean.empleado.primerAp} #{salarioMinBean.empleado.segundoAp}">
 						<span>
-							<p:inputNumber value="#{salarioMinBean.salarioDiario.importe}" symbol="$ " symbolPosition="p" inputStyle="text-align: right" placeholder="Importe: $">
+							<p:inputNumber id="importe" value="#{salarioMinBean.salarioDiario.importe}" symbol="$ " symbolPosition="p" inputStyle="text-align: right" placeholder="Importe: $">
 								<p:ajax process="@this" />
 							</p:inputNumber>
 						</span>
 						<span>
-							<p:datePicker value="#{salarioMinBean.salarioDiario.fechaRegistro}" pattern="dd/MM/yyyy" timeZone="GMT-6" locale="es_MX" placeholder="Vigente desde: dd / mm / yyyy">
+							<p:datePicker id="vigencia" value="#{salarioMinBean.salarioDiario.fechaRegistro}" pattern="dd/MM/yyyy" timeZone="GMT-6" locale="es_MX" placeholder="Vigente desde: dd / mm / yyyy">
 								<p:ajax process="@this" />
 							</p:datePicker>
 						</span>
 						<span>
-                            <p:selectOneMenu value="#{salarioMinBean.empleado.datoEmpresa.zona}" converter="entityConverter" autoWidth="false">
+                            <p:selectOneMenu id="zona" value="#{salarioMinBean.salarioDiario.zonaGeografica}" converter="entityConverter" autoWidth="false">
                                 <f:selectItem itemLabel="--Seleccione una zona geográfica--" itemValue="#{null}"/>
                                 <f:selectItems value="#{salarioMinBean.zonasSalario}" var="zona" itemLabel="#{zona.nombre}" itemValue="#{zona}"/>
                                 <p:ajax process="@this"/>
                             </p:selectOneMenu>
 						</span>
 						<div>
-							<p:commandButton icon="pi pi-plus" value="Agregar" process="@this" update="form:dlSalariosDiarios form:dtEmpleadoPorDebajo" actionListener="#{salarioMinBean.agregarSalarioDiario()}" />
+							<p:commandButton icon="pi pi-plus" process="@this" value="Agregar" update="form:dtEmpleadoPorDebajo dtSalariosDiarios importe vigencia zona" actionListener="#{salarioMinBean.agregarSalarioDiario()}">
+                            </p:commandButton>
 						</div>
 					</p:panel>
 					<p:spacer height="2rem"></p:spacer>
-					<p:dataTable id="dlSalariosDiarios" value="#{salarioMinBean.empleado.datoEmpresa.salariosDiarios}" var="sd" emptyMessage="No hay salario diario registrado" editable="true" editMode="cell" sortBy="#{sd.fechaRegistro}" sortMode="single" rows="5" paginator="true" paginatorPosition="bottom">
+					<p:dataTable id="dtSalariosDiarios" widgetVar="dtSalariosDiarios" value="#{salarioMinBean.empleado.datoEmpresa.salariosDiarios}" var="sd" emptyMessage="No hay salario diario registrado" editable="true" editMode="cell" sortBy="#{sd.fechaRegistro}" sortMode="single" rows="5" paginator="true" paginatorPosition="bottom">
 						<p:column headerText="Importe" sortable="true" sortBy="#{sd.importe}" sortOrder="desc">
 							<p:cellEditor>
 								<f:facet name="output">
@@ -176,7 +182,7 @@
 								</f:facet>
 							</p:cellEditor>
 						</p:column>
-                   		<p:column headerText="Fecha" sortable="true" sortBy="#{sd.fechaRegistro}">
+                   		<p:column headerText="Vigente desde" sortable="true" sortBy="#{sd.fechaRegistro}">
 							<p:cellEditor>
 								<f:facet name="output">
 									<p:outputLabel value="#{sd.fechaRegistro}">
@@ -192,7 +198,7 @@
 					</p:dataTable>
 				</p:outputPanel>
                	<f:facet name="footer">
-               		<p:commandButton icon="pi pi-times" value="Cerrar" onclick="PF('dlgSalario').hide();" class="ui-button-secondary"></p:commandButton>
+                    <p:commandButton icon="pi pi-times" value="Cerrar" onclick="PF('dlgSalario').hide();" class="ui-button-secondary"></p:commandButton>
                	</f:facet>
               </p:dialog>
         </h:form>
