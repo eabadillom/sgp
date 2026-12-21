@@ -85,6 +85,15 @@ public class EmpleadoBL {
     	return empleado;
     }
     
+	/**
+	 * Esta función se ha depreciado debido a que no garantizaba la devolución
+ 	 * del salario correspondiente a la lista con mayor vigencia, especialmente
+ 	 * cuando el salario no estaba persistido y solo existía durante
+ 	 * la manipulación en tiempo de ejecución. Además existe una en la clase SalarioDiarioBL
+	 * @param salariosDiarios
+	 * @param fecha
+	 * @return
+	 */
 	@Deprecated
     public static DetSalarioDiario salarioDiarioVigente(List<DetSalarioDiario> salariosDiarios, Date fecha) {
     	DetSalarioDiario salarioDiario = null;
