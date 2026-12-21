@@ -170,30 +170,33 @@
 					</p:panel>
 					<p:spacer height="2rem"></p:spacer>
 					<p:dataTable id="dtSalariosDiarios" widgetVar="dtSalariosDiarios" value="#{salarioMinBean.empleado.datoEmpresa.salariosDiarios}" var="sd" emptyMessage="No hay salario diario registrado" editable="true" editMode="cell" sortBy="#{sd.fechaRegistro}" sortMode="single" rows="5" paginator="true" paginatorPosition="bottom">
-						<p:column headerText="Importe" sortable="true" sortBy="#{sd.importe}" sortOrder="desc">
-							<p:cellEditor>
-								<f:facet name="output">
-									<p:outputLabel value="#{sd.importe}">
-										<f:convertNumber currencySymbol="$ " maxFractionDigits="2" type="currency" locale="es_MX" currencyCode="MXN"></f:convertNumber>
-									</p:outputLabel>
-								</f:facet>
-								<f:facet name="input">
-									<p:inputNumber value="#{sd.importe}"></p:inputNumber>
-								</f:facet>
-							</p:cellEditor>
+						<p:column headerText="Importe" sortable="true" sortBy="#{sd.fechaRegistro}" sortOrder="desc">
+							<p:outputLabel value="#{sd.importe}">
+								<f:convertNumber currencySymbol="$ " maxFractionDigits="2" type="currency" locale="es_MX" currencyCode="MXN"></f:convertNumber>
+							</p:outputLabel>
 						</p:column>
                    		<p:column headerText="Vigente desde" sortable="true" sortBy="#{sd.fechaRegistro}">
-							<p:cellEditor>
-								<f:facet name="output">
-									<p:outputLabel value="#{sd.fechaRegistro}">
-										<f:convertDateTime locale="es_MX" pattern="dd / MMM / yyyy" timeZone="GMT-6" />
-									</p:outputLabel>
-								</f:facet>
-								<f:facet name="input">
-									<p:datePicker value="#{sd.fechaRegistro}" showIcon="true">
-									</p:datePicker>
-								</f:facet>
-							</p:cellEditor>
+							<p:outputLabel value="#{sd.fechaRegistro}">
+								<f:convertDateTime locale="es_MX" pattern="dd / MMM / yyyy" timeZone="GMT-6" />
+							</p:outputLabel>
+						</p:column>
+						<p:column headerText="Zona" sortable="true" sortBy="#{sd.zonaGeografica.nombre}">
+							<p:outputLabel value="#{sd.zonaGeografica.nombre}"/>
+						</p:column>
+						<p:column>
+							<p:commandButton
+								icon="pi pi-times"
+								styleClass="ui-button-danger"
+								action="#{salarioMinBean.eliminar(sd)}"
+								update="dtSalariosDiarios form:dtEmpleadoPorDebajo"
+								process="@this">
+
+								<p:confirm
+									header="Confirmar eliminación"
+									message="¿Estás seguro de que desea eliminar este salario?"
+									icon="pi pi-exclamation-triangle" />
+
+							</p:commandButton>
 						</p:column>
 					</p:dataTable>
 				</p:outputPanel>

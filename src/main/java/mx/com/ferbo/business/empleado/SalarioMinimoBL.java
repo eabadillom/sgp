@@ -74,7 +74,7 @@ public class SalarioMinimoBL {
 					.getImporte();
 
 			if (empleado.getDatoEmpresa() == null) {
-				log.warn("El empleado " + nombreEmpleado + "  no tiene información relacionada con la empresa. Se ñe debe registrar");
+				log.warn("El empleado " + nombreEmpleado + "  no tiene información relacionada con la empresa. Se le debe registrar");
 			}
 
 			CatZonaSalario zona = empleado.getDatoEmpresa().getZona();
@@ -111,7 +111,11 @@ public class SalarioMinimoBL {
 		return resultado;
 	}
 
-	public static  void validarContra(CatSalarioMinimo salarioMinimo, DetSalarioDiario salarioDiario) throws SGPException {
+	public static  void validar(CatSalarioMinimo salarioMinimo, DetSalarioDiario salarioDiario) throws SGPException {
+
+		if (salarioDiario.getFechaRegistro().before(salarioMinimo.getVigencia())) {
+			return ;
+		}
 
 		switch (salarioDiario.getZonaGeografica().getClave()) {
 			case ZONA_GENERAL:

@@ -85,6 +85,7 @@ public class EmpleadoBL {
     	return empleado;
     }
     
+	@Deprecated
     public static DetSalarioDiario salarioDiarioVigente(List<DetSalarioDiario> salariosDiarios, Date fecha) {
     	DetSalarioDiario salarioDiario = null;
     	
@@ -513,7 +514,7 @@ public class EmpleadoBL {
 
 	public static void agregarSalarioDiario(DetEmpleado empleado, DetSalarioDiario salarioDiario)
 	throws SGPException {
-		DetSalarioDiario salarioDiarioVigente = null;
+		// DetSalarioDiario salarioDiarioVigente = null;
 		
 		if(empleado == null)
 			throw new SGPException("Debe indicar un empleado");
@@ -528,8 +529,10 @@ public class EmpleadoBL {
 		
 		empleado.getDatoEmpresa().getSalariosDiarios().add(salarioDiario);
 		
-		salarioDiarioVigente = salarioDiarioVigente(empleado.getDatoEmpresa().getSalariosDiarios(), new Date());
+		// salarioDiarioVigente = salarioDiarioVigente(empleado.getDatoEmpresa().getSalariosDiarios(), new Date());
 		
-		empleado.getDatoEmpresa().setSalarioDiario(salarioDiarioVigente.getImporte());
+		// empleado.getDatoEmpresa().setSalarioDiario(salarioDiarioVigente.getImporte());
+
+		//empleado.getDatoEmpresa().setZona(salarioDiarioVigente.getZonaGeografica());
 	}
 }

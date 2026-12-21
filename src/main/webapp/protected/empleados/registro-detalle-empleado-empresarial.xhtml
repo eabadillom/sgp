@@ -33,7 +33,7 @@
                                         </div>
                                         <div class="field col-12 md:col-2">
                                             <p:outputLabel for="@next" value="Salario Diario Vig." />
-                                            <p:inputNumber id="salario" value="#{registroEmpleadosBean.datoEmpresa.salarioDiario}" symbol="$ " symbolPosition="p" decimalSeparator="." decimalPlaces="2" inputStyle="text-align: right" readonly="true">
+                                            <p:inputNumber id="salario" value="#{registroEmpleadosBean.obtenerImporteVigente()}" symbol="$ " symbolPosition="p" decimalSeparator="." decimalPlaces="2" inputStyle="text-align: right" readonly="true">
                                                 <p:ajax process="@this"/>
                                             </p:inputNumber>
                                         </div>
@@ -43,11 +43,7 @@
                                         </div>
                                         <div class="field col-12 md:col-2">
                                         	<p:outputLabel for="@next" value="Zona Salarial"/>
-                                        	<p:selectOneMenu value="#{registroEmpleadosBean.datoEmpresa.zona}" converter="entityConverter" autoWidth="false">
-                                        		<f:selectItem itemLabel="--Seleccione--" noSelectionOption="true"/>
-                                        		<f:selectItems value="#{registroEmpleadosBean.zonasSalario}" var="zona" itemLabel="#{zona.nombre}" itemValue="#{zona}"/>
-                                        		<p:ajax process="@this" />
-                                        	</p:selectOneMenu>
+                                        	<p:inputText id="zonaGeografica" value="#{registroEmpleadosBean.datoEmpresa.zona.nombre}" readonly="true"/>
                                         </div>
                                         <div class="field col-12 md:col-2">
                                         	<p:outputLabel for="@next" value="Días de aguinaldo" />
