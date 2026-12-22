@@ -26,6 +26,7 @@ import org.primefaces.event.CaptureEvent;
 
 import mx.com.ferbo.business.domicilio.DomicilioBL;
 import mx.com.ferbo.business.empleado.EmpleadoBL;
+import mx.com.ferbo.business.empleado.SalarioDiarioBL;
 import mx.com.ferbo.business.nomina.NominaBL;
 import mx.com.ferbo.business.nomina.NominaPeriodoBL;
 import mx.com.ferbo.business.nomina.NominaSemanalBL;
@@ -323,6 +324,8 @@ public class RegistroEmpleadosBean implements Serializable {
     public void agregarSalarioDiario() {
     	try {
 			EmpleadoBL.agregarSalarioDiario(this.empleado, this.salarioDiario);
+            DetSalarioDiario salarioVigente = SalarioDiarioBL.getVigente(this.empleado);
+            this.empleado.getDatoEmpresa().setZona(salarioVigente.getZonaGeografica());
 			this.salarioDiario = new DetSalarioDiario.Builder().build();
 		} catch (SGPException ex) {
 			log.error("Hubo un problema para agregar el salario diario...", ex);
@@ -343,6 +346,10 @@ public class RegistroEmpleadosBean implements Serializable {
     			this.empleado.getNombre(),
     			this.empleado.getPrimerAp(),
     			this.empleado.getSegundoAp());
+    }
+
+    public BigDecimal obtenerImporteVigente () {
+        return SalarioDiarioBL.getImporteVigente(this.empleado);
     }
     
     public void calcularPeriodoVacacional() {

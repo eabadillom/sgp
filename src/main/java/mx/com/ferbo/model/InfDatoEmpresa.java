@@ -175,7 +175,7 @@ public class InfDatoEmpresa implements Serializable {
     @Column(name = "nu_dias_aguinaldo" , precision = 4, scale = 2)
     private BigDecimal diasAguinaldo;
     
-    @OneToMany(mappedBy = "datoEmpresa", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(mappedBy = "datoEmpresa", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     private List<DetSalarioDiario> salariosDiarios;
     
 	private InfDatoEmpresa(Builder builder) {
