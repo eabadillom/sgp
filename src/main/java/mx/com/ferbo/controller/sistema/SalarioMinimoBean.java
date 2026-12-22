@@ -151,60 +151,6 @@ public class SalarioMinimoBean implements Serializable {
         return SalarioDiarioBL.getZonaVigente(empleado);
     }
 
-    private DetSalarioDiario getUltimoRegistrado(DetEmpleado empleado) {
-
-        DetSalarioDiario salario = null;
-
-        Date mayor = DateUtil.now();
-        DateUtil.setAnio(mayor,1999);
-        DateUtil.setMes(mayor, 12);
-        DateUtil.setDia(mayor, 31);
-
-        Date fechaRegistro = null;
-
-        for (int i = 0; i < empleado.getDatoEmpresa().getSalariosDiarios().size(); i++) {
-            fechaRegistro = empleado.getDatoEmpresa().getSalariosDiarios().get(i).getFechaRegistro();
-            if (mayor.before(fechaRegistro)) {
-                mayor = new Date(fechaRegistro.getTime());
-                salario = empleado.getDatoEmpresa().getSalariosDiarios().get(i);
-            }
-        }
-
-        return salario;
-    }
-    
-    public BigDecimal getUltimoImporte(DetEmpleado empleado) {
-        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
-            return BigDecimal.valueOf(0.00);
-        }
-
-        DetSalarioDiario salario = getUltimoRegistrado(empleado);
-        
-        return salario.getImporte();
-    }
-    
-    public String getUltimaVigencia(DetEmpleado empleado) {
-        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
-            return "";
-        }
-
-        DetSalarioDiario salario = getUltimoRegistrado(empleado);
-
-        Date fecha = salario.getFechaRegistro();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
-        return  sdf.format(fecha);
-    }
-
-    public String getUltimaZona(DetEmpleado empleado) {
-        if (empleado.getDatoEmpresa().getSalariosDiarios().isEmpty()) {
-            return "";
-        }
-
-        DetSalarioDiario salario = getUltimoRegistrado(empleado);
-
-        return salario.getZonaGeografica().getNombre();
-    }
-
     public void eliminar() {
         FacesMessage message = null;
         Severity severity = null;
