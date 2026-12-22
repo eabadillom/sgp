@@ -86,10 +86,10 @@ public class EmpleadoBL {
     }
     
 	/**
-	 * Esta función se ha marcado como obsolete debido a que no garantizaba la devolución
+	 * Esta función se ha marcado como obsoleta debido a que no garantizaba la devolución
  	 * del salario correspondiente a la lista con mayor vigencia, especialmente
  	 * cuando el salario no estaba persistido y solo existía durante la manipulación en tiempo de ejecución. 
-	 * Es remplazada por la que existente en la clase SalarioDiarioBL
+	 * Es remplazada por la existente en la clase SalarioDiarioBL
 	 * @param salariosDiarios
 	 * @param fecha
 	 * @return
