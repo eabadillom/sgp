@@ -636,27 +636,8 @@ public class RegistroEmpleadosBean implements Serializable {
         try {
 
             if (this.empleado.getDomicilio().getAsentamiento().getKey().getId() == null) {
-                log.error("El domicilio del empleado no se asigno correctamente");
+                log.error("Falta domicilio en información general");
                 throw new SGPException("El empleado debe tener asignado un domicilio");
-            }
-
-            String calle = this.empleado.getDomicilio().getCalle();
-
-            if (calle == null || "".equalsIgnoreCase(calle)) {
-                log.error("La calle del empleado no está registada");
-                throw new SGPException("El domicilio del empleado debe tener asignada una calle");
-            }
-
-            if ("".equalsIgnoreCase(this.empleado.getDomicilio().getNumeroExterior())) {
-                log.error("El domicilio del empleado no tiene asignado un número exterior");
-                throw new  SGPException("El domicilio del empleado debe tener un número exterior");
-            }
-
-            Integer numeroDomicilio = Integer.valueOf(this.empleado.getDomicilio().getNumeroExterior());
-
-            if (numeroDomicilio <= 0) {
-                log.error("El domicilio del empleado no tiene asignado un número exterior válido");
-                throw new  SGPException("El domicilio del empleado debe tener un número exterior válido");
             }
 
             this.empleado.setPercepcionesEmpleado(this.percepcionesEmpleado);
