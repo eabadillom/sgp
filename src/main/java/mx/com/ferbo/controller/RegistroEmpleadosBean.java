@@ -86,6 +86,7 @@ import mx.com.ferbo.model.sat.CatTipoJornada;
 import mx.com.ferbo.model.sat.CatTipoPercepcion;
 import mx.com.ferbo.model.sat.CatTipoRegimen;
 import mx.com.ferbo.util.DateUtil;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.ManageStatus;
 import mx.com.ferbo.util.SGPException;
 
@@ -323,13 +324,17 @@ public class RegistroEmpleadosBean implements Serializable {
     
     public void agregarSalarioDiario() {
     	try {
+            SalarioDiarioBL.validar(this.salarioDiario);
 			EmpleadoBL.agregarSalarioDiario(this.empleado, this.salarioDiario);
             DetSalarioDiario salarioVigente = SalarioDiarioBL.getVigente(this.empleado);
             this.empleado.getDatoEmpresa().setZona(salarioVigente.getZonaGeografica());
 			this.salarioDiario = new DetSalarioDiario.Builder().build();
 		} catch (SGPException ex) {
 			log.error("Hubo un problema para agregar el salario diario...", ex);
-		}
+            FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Salario diario", ex.getMessage());
+		} finally {
+            PrimeFaces.current().ajax().update("form:messages");
+        }
     }
     
     public String getDialogTitle() {
