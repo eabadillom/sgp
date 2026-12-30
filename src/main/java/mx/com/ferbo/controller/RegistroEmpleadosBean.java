@@ -2,6 +2,7 @@ package mx.com.ferbo.controller;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
@@ -25,6 +26,7 @@ import org.primefaces.event.CaptureEvent;
 
 import mx.com.ferbo.business.domicilio.DomicilioBL;
 import mx.com.ferbo.business.empleado.EmpleadoBL;
+import mx.com.ferbo.business.empleado.SalarioDiarioBL;
 import mx.com.ferbo.business.nomina.NominaBL;
 import mx.com.ferbo.business.nomina.NominaPeriodoBL;
 import mx.com.ferbo.business.nomina.NominaSemanalBL;
@@ -84,6 +86,7 @@ import mx.com.ferbo.model.sat.CatTipoJornada;
 import mx.com.ferbo.model.sat.CatTipoPercepcion;
 import mx.com.ferbo.model.sat.CatTipoRegimen;
 import mx.com.ferbo.util.DateUtil;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.ManageStatus;
 import mx.com.ferbo.util.SGPException;
 
@@ -223,6 +226,9 @@ public class RegistroEmpleadosBean implements Serializable {
             prestamo = new DetPrestamo();
             this.activo = Boolean.TRUE;
             zonasSalario = zonaSalarioDAO.buscarTodos();
+            percepcionEmpleado = new DetPercepcionEmpleado();
+            percepcionEmpleado.setEmpleado(new DetEmpleado());
+            nuevaPercepcionEmpleado();
             
             consultaEmpleados();
     	} catch(Exception ex) {
@@ -318,11 +324,17 @@ public class RegistroEmpleadosBean implements Serializable {
     
     public void agregarSalarioDiario() {
     	try {
+            SalarioDiarioBL.validar(this.salarioDiario);
 			EmpleadoBL.agregarSalarioDiario(this.empleado, this.salarioDiario);
+            DetSalarioDiario salarioVigente = SalarioDiarioBL.getVigente(this.empleado);
+            this.empleado.getDatoEmpresa().setZona(salarioVigente.getZonaGeografica());
 			this.salarioDiario = new DetSalarioDiario.Builder().build();
 		} catch (SGPException ex) {
 			log.error("Hubo un problema para agregar el salario diario...", ex);
-		}
+            FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Salario diario", ex.getMessage());
+		} finally {
+            PrimeFaces.current().ajax().update("form:messages");
+        }
     }
     
     public String getDialogTitle() {
@@ -340,11 +352,15 @@ public class RegistroEmpleadosBean implements Serializable {
     			this.empleado.getPrimerAp(),
     			this.empleado.getSegundoAp());
     }
+
+    public BigDecimal obtenerImporteVigente () {
+        return SalarioDiarioBL.getImporteVigente(this.empleado);
+    }
     
     public void calcularPeriodoVacacional() {
     	
     	try {
-    		EmpleadoBL.generarAnioVacaciones(empleado);
+    		EmpleadoBL.generarAnioVacaciones(this.empleado);
     	} catch(SGPException ex) {
     		log.info("Problema para generar el periodo vacacional: {}", ex.getMessage());
     	} catch(Exception ex) {
@@ -380,6 +396,7 @@ public class RegistroEmpleadosBean implements Serializable {
         this.percepcionEmpleado.setEmpleado(this.empleado);
         this.percepcionEmpleado.setActivo(true);
         this.percepcionEmpleado.setPercepcion(new CatPercepcion());
+        this.percepcionEmpleado.setValor(BigDecimal.valueOf(0.00));
         this.percepcion = null;
     }
     
@@ -622,6 +639,12 @@ public class RegistroEmpleadosBean implements Serializable {
         String sNumeroEmpleado = null;
         int numeroEmpleado = -1;
         try {
+
+            if (this.empleado.getDomicilio().getAsentamiento().getKey().getId() == null) {
+                log.error("Falta domicilio en información general");
+                throw new SGPException("El empleado debe tener asignado un domicilio");
+            }
+
             this.empleado.setPercepcionesEmpleado(this.percepcionesEmpleado);
 
             if (this.datoEmpresa.getFechaIngreso() == null) {
@@ -986,6 +1009,12 @@ public class RegistroEmpleadosBean implements Serializable {
     public Integer diasVacacionesTomados(DetVacaciones periodo) {
     	Integer diasTomados = periodo.getDiasTomados();
     	Integer diasRegistro = 0;
+
+        List<DetRegistroVacaciones> registroVacaciones = periodo.getRegistroVacaciones();
+
+        if (registroVacaciones == null || registroVacaciones.isEmpty()) {
+            return 0;
+        }
     	
     	for(DetRegistroVacaciones registroV : periodo.getRegistroVacaciones()) {
     		
@@ -1206,6 +1235,9 @@ public class RegistroEmpleadosBean implements Serializable {
     }
 
     public DetPercepcionEmpleado getPercepcionEmpleado() {
+        if (percepcionEmpleado.getValor() != null && percepcionEmpleado.getValor().compareTo(BigDecimal.ZERO ) == 0){
+            percepcionEmpleado.setValor(null);
+        }
         return percepcionEmpleado;
     }
 

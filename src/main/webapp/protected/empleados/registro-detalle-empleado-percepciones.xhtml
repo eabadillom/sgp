@@ -22,7 +22,7 @@
                                 	</div>
                                     <div class="ui-fluid formgrid grid">
                                         <div class="field col-12 md:col-4">
-                                        	<p:inputNumber id="txtValor" value="#{registroEmpleadosBean.percepcionEmpleado.valor}" decimalPlaces="2" decimalSeparator="." thousandSeparator="," placeholder="#{registroEmpleadosBean.percepcion.descripcionValor}" title="#{registroEmpleadosBean.percepcion.descripcionValor}">
+                                        	<p:inputNumber id="txtValor" value="#{registroEmpleadosBean.percepcionEmpleado.valor}" decimalPlaces="2" decimalSeparator="." thousandSeparator="," emptyValue="empty" placeholder="#{registroEmpleadosBean.percepcion.descripcionValor}">
                                         		<p:ajax process="@this" />
                                         	</p:inputNumber>
                                         </div>

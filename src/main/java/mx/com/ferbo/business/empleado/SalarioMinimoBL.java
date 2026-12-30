@@ -20,6 +20,9 @@ import mx.com.ferbo.util.SGPException;
 public class SalarioMinimoBL {
 	
 	private static Logger log = LogManager.getLogger(SalarioMinimoBL.class);
+
+	private static final String ZONA_GENERAL = "G";
+	private static final String ZONA_FRONTERA_NORTE = "N";
 	
 	public static CatSalarioMinimo salarioMinimoVigente(Date fecha)
 	throws SGPException {
@@ -71,7 +74,7 @@ public class SalarioMinimoBL {
 					.getImporte();
 
 			if (empleado.getDatoEmpresa() == null) {
-				log.warn("El empleado " + nombreEmpleado + "  no tiene información relacionada con la empresa. Se ñe debe registrar");
+				log.warn("El empleado " + nombreEmpleado + "  no tiene información relacionada con la empresa. Se le debe registrar");
 			}
 
 			CatZonaSalario zona = empleado.getDatoEmpresa().getZona();
@@ -107,4 +110,28 @@ public class SalarioMinimoBL {
 		
 		return resultado;
 	}
+
+	public static  void validar(CatSalarioMinimo salarioMinimo, DetSalarioDiario salarioDiario) throws SGPException {
+
+		if (salarioDiario.getFechaRegistro().before(salarioMinimo.getVigencia())) {
+			return ;
+		}
+
+		switch (salarioDiario.getZonaGeografica().getClave()) {
+			case ZONA_GENERAL:
+					if(salarioDiario.getImporte().compareTo(salarioMinimo.getZonaG()) < 0) {
+						throw new SGPException("El salario diario no puede ser inferior al salario mínimo vigente en la Zona General:  " + salarioMinimo.getZonaG());
+					}
+				break;
+			case ZONA_FRONTERA_NORTE:
+				if (salarioDiario.getImporte().compareTo(salarioMinimo.getZonaLFN()) < 0) {
+					throw new SGPException("El salario diario no puede ser inferior al salario mínimo vigente en la Zona Libre de la Frontera Norte: " + salarioMinimo.getZonaLFN());
+				}
+				break;
+		
+			default:
+				throw new SGPException("La zona geográfica del salario diario no está contemplada en el sistema.");
+		}
+
+	} 
 }

@@ -7,6 +7,7 @@
 	template="/WEB-INF/plantillas/template.xhtml">
 	<ui:define name="title">Días no laborales</ui:define>
 	<ui:define name="content">
+		<ui:include src="/protected/common/locale-es_MX.xhtml"/>
 		<h:form id="form">
 			<p:growl id="messages" showDetail="true" />
 			<p:toolbar>
@@ -33,13 +34,13 @@
 				<p:dataTable id="dt-diasNL" widgetVar="dtDiasNL" value="#{diasNLBean.listaDiasNL}" var="dia">
 					<p:column headerText="Fecha" style="text-align: center;" width="7rem">
 						<p:outputLabel value="#{dia.fecha}">
-							<f:convertDateTime pattern="dd / MMM / yyyy" locale="es" timeZone="GMT-6" />
+							<f:convertDateTime pattern="dd / MMM / yyyy" locale="es_MX" timeZone="GMT-6" />
 						</p:outputLabel>
 					</p:column>
 					<p:column headerText="Descripción" width="auto">
 						<p:outputLabel value="#{dia.descripcion}"/>
 					</p:column>
-					<p:column headerText="Oficial" width="4rem" style="text-align: center;">
+					<p:column headerText="Obligatorio" width="5rem" style="text-align: center;">
 						<p:outputLabel value="#{dia.oficial ? 'SI': 'NO'}" />
 					</p:column>
 					<p:column style="text-align: center;" width="7rem">
@@ -59,28 +60,22 @@
 			
 			<p:dialog id="dlg-dia-nl" widgetVar="dlgDiaNL" header="Día no laboral" showEffect="fade" modal="true" responsive="true" >
 				<p:outputPanel id="pnl-dia-nl" class="ui-fluid">
-					<div class="p-field">
+					<div class="p-field" style="padding-top: 0.5rem; padding-bottom: 0.5rem;">
 						<p:outputLabel value="País" for="@next" />
 						<p:inputText value="#{diasNLBean.diaNLSelected.pais.nombre}" placeholder="País" readonly="true"/>
 					</div>
-					<div class="p-field">
+					<div class="p-field" style="padding-top: 0.5rem; padding-bottom: 0.5rem;">
 						<p:outputLabel value="Fecha" for="@next" />
-						<p:datePicker value="#{diasNLBean.diaNLSelected.fecha}" monthNavigator="true" yearNavigator="true" pattern="dd/MM/yyyy" showIcon="true">
+						<p:datePicker value="#{diasNLBean.diaNLSelected.fecha}" monthNavigator="true" yearNavigator="true" pattern="dd/MM/yyyy" showIcon="true" timeZone="GMT-6" locale="es_MX">
 							<p:ajax process="@this"/>
-							<f:convertDateTime pattern="dd/MM/yyyy" locale="es" timeZone="GMT-6:00"/>
 						</p:datePicker>
 					</div>
-					<div class="p-field">
+					<div class="p-field" style="padding-top: 0.5rem; padding-bottom: 0.5rem;">
 						<p:outputLabel value="Descripción" for="@next" />
-						<p:inputText value="#{diasNLBean.diaNLSelected.descripcion}" placeholder="Descripción"/>
+						<p:inputText value="#{diasNLBean.diaNLSelected.descripcion}" placeholder="Descripción" style="text-transform: uppercase" oninput="this.value = this.value.toUpperCase()"/>
 					</div>
-					<div class="p-field">
-						<div>
-							<p:outputLabel value="¿Es oficial?" />
-						</div>
-						<div>
-							<p:selectBooleanButton value="#{diasNLBean.diaNLSelected.oficial}" onLabel="Si" offLabel="No" onIcon="pi pi-check" offIcon="pi pi-times" style="width:6rem" />
-						</div>
+					<div class="p-field" style="padding-top: 1rem; padding-bottom: 0.5rem;">
+						<p:selectBooleanButton value="#{diasNLBean.diaNLSelected.oficial}" onLabel="Descanso obligatorio" offLabel="Descanso NO obligatorio" onIcon="pi pi-check" offIcon="pi pi-times" />
 					</div>
 				</p:outputPanel>
 				<f:facet name="footer">

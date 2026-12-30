@@ -2,6 +2,8 @@ package mx.com.ferbo.controller.sistema;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -16,6 +18,7 @@ import org.apache.logging.log4j.Logger;
 import org.primefaces.PrimeFaces;
 
 import mx.com.ferbo.business.empleado.EmpleadoBL;
+import mx.com.ferbo.business.empleado.SalarioDiarioBL;
 import mx.com.ferbo.business.empleado.SalarioMinimoBL;
 import mx.com.ferbo.dao.n.EmpleadoDAO;
 import mx.com.ferbo.dao.n.SalarioMinimoDAO;
@@ -24,6 +27,7 @@ import mx.com.ferbo.model.CatSalarioMinimo;
 import mx.com.ferbo.model.CatZonaSalario;
 import mx.com.ferbo.model.DetEmpleado;
 import mx.com.ferbo.model.DetSalarioDiario;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.SGPException;
 
 @Named(value = "salarioMinBean")
@@ -54,6 +58,7 @@ public class SalarioMinimoBean implements Serializable {
         empleadoDAO = new EmpleadoDAO();
         salario = new CatSalarioMinimo();
         zonaSalarioDAO = new ZonaSalarioDAO();
+        salarioDiario = new DetSalarioDiario();
     }
 
     @PostConstruct
@@ -64,6 +69,8 @@ public class SalarioMinimoBean implements Serializable {
         this.salarioSugerido = new BigDecimal("0.00");
         this.empleado = EmpleadoBL.build();
         zonasSalario = zonaSalarioDAO.buscarTodos();
+        salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+        salarioDiario.setZonaGeografica(new CatZonaSalario());
     }
 
     public void nuevo() {
@@ -135,6 +142,14 @@ public class SalarioMinimoBean implements Serializable {
             PrimeFaces.current().ajax().update("form:messages", "form:dt-salario", "form:dg-menorAlMinimo");
         }
     }
+    
+    public BigDecimal getUltimoImporte(DetEmpleado empleado) {    
+        return  SalarioDiarioBL.getImporteVigente(empleado);
+    }
+
+    public String getUltimaZona(DetEmpleado empleado) {
+        return SalarioDiarioBL.getZonaVigente(empleado);
+    }
 
     public void eliminar() {
         FacesMessage message = null;
@@ -191,17 +206,27 @@ public class SalarioMinimoBean implements Serializable {
     }
     
     public void nuevoSalarioDiario(DetEmpleado empleado) {
-        this.salarioDiario = new DetSalarioDiario();
+        this.empleado = empleado;
     }
     
     public void agregarSalarioDiario() {
     	try {
+            SalarioDiarioBL.validar(this.salarioDiario);
+            SalarioDiarioBL.validar(this.empleado, this.salarioDiario);
+            SalarioMinimoBL.validar(salario, this.salarioDiario);
 			EmpleadoBL.agregarSalarioDiario(this.empleado, this.salarioDiario);
 			this.salarioDiario = new DetSalarioDiario.Builder().build();
+            this.salarioDiario = new DetSalarioDiario();
+            this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+            this.salarioDiario.setZonaGeografica(null);
 		} catch (SGPException ex) {
 			log.error("Hubo un problema para agregar el salario diario...", ex);
-		}
+            FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Salario diario", ex.getMessage());
+		} finally {
+            PrimeFaces.current().ajax().update("form:messages");
+        }
     }
+
 
     public void actualizarSalarios() {
 
@@ -236,11 +261,28 @@ public class SalarioMinimoBean implements Serializable {
         porDebajoMinimo();
     }
 
+    public void eliminar(DetSalarioDiario salarioDiario) {
+
+        try {
+            this.empleado.getDatoEmpresa().getSalariosDiarios().remove(salarioDiario);
+            salarioDiario.setDatoEmpresa(null);
+        } catch (Exception ex) {
+            log.error("Error al momento de eliminar el salario diario del empleado: {}", ex);
+            FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Salario diario", "Error al eliminar el salario. Intente nuevamente o contacte al administrador.");
+        } finally {
+            PrimeFaces.current().ajax().update("form:messages");
+        }
+
+    }
+
     public void limpiarVariables() {
         this.empleados = null;
         this.salarioSugerido = new BigDecimal("0.00");
         this.salarioGeneral = false;
         this.salarioFrontera = false;
+        this.salarioDiario = new DetSalarioDiario();
+        this.salarioDiario.setImporte(BigDecimal.valueOf(0.00));
+        this.salarioDiario.setZonaGeografica(new CatZonaSalario());
     }
 
     public List<CatSalarioMinimo> getSalarios() {
