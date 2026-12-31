@@ -2,6 +2,7 @@ package mx.com.ferbo.controller;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,6 +34,7 @@ import mx.com.ferbo.model.DetEmpleado;
 import mx.com.ferbo.model.DetIncidencia;
 import mx.com.ferbo.model.DetVacaciones;
 import mx.com.ferbo.util.DateUtil;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.ManageStatus;
 import mx.com.ferbo.util.SGPException;
 
@@ -167,11 +169,19 @@ public class RegistroVacacionesBean implements Serializable {
 	}
 	
 	public void mostrarDiasDeDescanso() {
-		if(this.desbloquearDiasDeDescanso.booleanValue()) {
-			this.invalidDays = new ArrayList<Integer>();
-		} else {
-			this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(this.empleado.getDatoEmpresa());
-			log.info("Días de descanso: {}", this.invalidDays);
+		try {
+			if(this.desbloquearDiasDeDescanso.booleanValue()) {
+				this.invalidDays = new ArrayList<Integer>();
+			} else {
+				this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(this.empleado.getDatoEmpresa());
+				log.info("Días de descanso: {}", this.invalidDays);
+			}
+		} catch (SGPException ex) {
+			log.warn("El empleado no tiene días laborables rigistrados, se le debe registrar por lo menos uno.");
+			this.invalidDays = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 0));
+			FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Días laborables", ex.getMessage());
+		} finally {
+			PrimeFaces.current().ajax().update("form:messages");
 		}
 	}
     

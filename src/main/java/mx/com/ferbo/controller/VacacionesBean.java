@@ -2,6 +2,7 @@ package mx.com.ferbo.controller;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,6 +35,7 @@ import mx.com.ferbo.model.DetEmpleado;
 import mx.com.ferbo.model.DetIncidencia;
 import mx.com.ferbo.model.DetVacaciones;
 import mx.com.ferbo.util.DateUtil;
+import mx.com.ferbo.util.FacesUtils;
 import mx.com.ferbo.util.ManageStatus;
 import mx.com.ferbo.util.SGPException;
 
@@ -76,7 +78,12 @@ public class VacacionesBean implements Serializable {
 		this.empleado          = (DetEmpleado) request.getSession(false).getAttribute("empleado");
 		this.empleado          = this.empleadoDAO.buscarPorId(this.empleado.getIdEmpleado());
 		this.diasDeAsueto      = DiasNoLaboralesBL.diasDeAsueto();
-		this.invalidDays       = SolicitudPermisoBL.obtenerDiasSeleccionados(empleado.getDatoEmpresa());
+		try {
+			this.invalidDays       = SolicitudPermisoBL.obtenerDiasSeleccionados(empleado.getDatoEmpresa());
+		} catch (SGPException ex) {
+			log.info("El empleado no tiene días de trabajo registrados, se le debe asignar por lo menos uno.");
+			this.invalidDays = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 0));
+		}
 		this.periodoInicio     = DateUtil.addMonth(new Date(), -1);
 		this.periodoFin        = DateUtil.addMonth(new Date(),  1);
 		this.incidenciaDAO     = new IncidenciaPermisoDAO();
@@ -212,11 +219,20 @@ public class VacacionesBean implements Serializable {
 	}
 	
 	public void mostrarDiasDeDescanso() {
-		if(this.desbloquearDiasDeDescanso.booleanValue()) {
-			this.invalidDays = new ArrayList<Integer>();
-		} else {
-			this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(empleado.getDatoEmpresa());
+		try {
+			if(this.desbloquearDiasDeDescanso.booleanValue()) {
+				this.invalidDays = new ArrayList<Integer>();
+			} else {
+				this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(empleado.getDatoEmpresa());
+			}
+		} catch (SGPException ex) {
+			log.warn("El empleado no tiene días de trabajo registrados, se le debe asignar por lo menos uno.");
+			this.invalidDays = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 0));
+			FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Días laborables", ex.getMessage());
+		} finally {
+			PrimeFaces.current().ajax().update("formActividades:messages");
 		}
+		
 	}
 	
 	public void guardar() {

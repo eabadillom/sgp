@@ -110,7 +110,13 @@ public class AsistenciaBean implements Serializable {
         empleadoSelected = new DetEmpleado();
         request = (HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest();
         this.empleadoSelected = (DetEmpleado) request.getSession(false).getAttribute("empleado");
-        this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(empleadoSelected.getDatoEmpresa());
+        try {
+            this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(empleadoSelected.getDatoEmpresa());
+        } catch (SGPException ex) {
+            log.info("El empleado no tiene días de trabajo registrados, se le debe asignar por lo menos uno.");
+            this.invalidDays = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 0));
+        } 
+
         this.empleadoAsistencia = new RegistroAsistenciaBL();
         
         this.periodoSolicitudFin = DateUtil.now();

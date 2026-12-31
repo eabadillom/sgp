@@ -14,7 +14,7 @@
 	                		<p:outputLabel value="#{repAsistenciaBean.registroSelected.idRegistro eq null ? 'Buscar' : 'Número'}" />
 	                		<p:autoComplete value="#{repAsistenciaBean.empleado}" var="e"
 	                						itemLabel="#{e.numEmpleado}"
-	                						itemValue="#{e}" converter="entityConverter"
+	                						itemValue="#{e}" converter="empleadoConverter"
 	                						completeMethod="#{repAsistenciaBean.buscarEmpleado}"
 	                		                readonly="#{repAsistenciaBean.registroSelected.idRegistro ne null}"
 	                		                minQueryLength="4" forceSelection="true" scrollHeight="250">
@@ -122,7 +122,7 @@
                 <f:facet name="footer">
                     <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{repAsistenciaBean.guardar()}" update="form:dt-registros" onstart="PF('statusInfoDialog').show();" oncomplete="PF('statusInfoDialog').hide();">
                     </p:commandButton>
-                    <p:commandButton value="Cancelar" icon="pi pi-times" styleClass="ui-button-outlined ui-button-secondary" onstart="PF('statusInfoDialog').show();" oncomplete="PF('statusInfoDialog').hide();PF('dgEditarRegistro').hide();" ajax="true" process="@this">
+                    <p:commandButton value="Cancelar" icon="pi pi-times" styleClass="ui-button-outlined ui-button-secondary" onstart="PF('statusInfoDialog').show();" oncomplete="PF('statusInfoDialog').hide();PF('dgEditarRegistro').hide();" ajax="true" process="@this" resetValues="true" immediate="true">
                     </p:commandButton>
                 </f:facet>
             </p:dialog>

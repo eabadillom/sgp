@@ -64,4 +64,37 @@ public class EntityManagerUtil {
 		
 		em.getTransaction().rollback();
 	}
+
+	/**
+     * Limpia la caché de segundo nivel (global) para una entidad específica.
+     */
+    public static <T> void limpiarCacheGlobal(Class<T> claseEntidad, Object id) {
+        if (emf != null && claseEntidad != null && id != null) {
+            emf.getCache().evict(claseEntidad, id);
+        }
+    }
+
+    /**
+     * Limpia toda la caché de primer nivel de un EntityManager activo.
+     */
+    public static void limpiarCacheSesion(EntityManager em) {
+        if (em != null && em.isOpen()) {
+            em.clear();
+        }
+    }
+
+    /**
+     * Fuerza a que una entidad gestionada se recargue desde la base de datos.
+     */
+    public static <T> T refrescarEntidad(EntityManager em, T entidad) {
+        if (em != null && em.isOpen() && entidad != null) {
+            if (em.getTransaction().isActive()) {
+                em.flush();
+            }
+            if (em.contains(entidad)) {
+                em.refresh(entidad);
+            }
+        }
+        return entidad;
+    }
 }

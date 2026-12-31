@@ -1,10 +1,17 @@
 package mx.com.ferbo.commons.dao;
 
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.CacheRetrieveMode;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
+import javax.persistence.NoResultException;
+import javax.persistence.TypedQuery;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.poi.ss.formula.functions.T;
 
 import mx.com.ferbo.util.EntityManagerUtil;
 import mx.com.ferbo.util.SGPException;
@@ -126,6 +133,69 @@ public abstract class BaseDAO<MODEL, PK> {
 			return;
 		
 		em.getTransaction().rollback();
+	}
+
+	/**
+	 * Busca un único objeto fresco desde la BD pasándole el JPQL, el :id
+	 * y un mapa opcional con parámetros adicionales.
+	 */
+	public MODEL buscarUnoFresco(String jpql, PK id, Map<String, Object> parametrosExtra) throws NoResultException{
+		// 1. Limpiamos la caché global (L2) para la entidad principal
+		EntityManagerUtil.limpiarCacheGlobal(modelClass, id);
+
+		EntityManager em = EntityManagerUtil.getEntityManager();
+		try {
+			// 2. Limpiamos la caché de sesión (L1) del EntityManager actual
+			EntityManagerUtil.limpiarCacheSesion(em);
+
+			TypedQuery<MODEL> query = em.createQuery(jpql, modelClass);
+			
+			// Asignamos el :id principal si viene informado
+			if (id != null) {
+				query.setParameter("id", id);
+			}
+
+			// Asignamos los parámetros adicionales si existen
+			if (parametrosExtra != null && !parametrosExtra.isEmpty()) {
+				for (Map.Entry<String, Object> entry : parametrosExtra.entrySet()) {
+					query.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
+
+			// 3. Obligamos a JPA/Hibernate a ir directo a la BD ignorando cachés
+			query.setHint("javax.persistence.cache.retrieveMode", CacheRetrieveMode.BYPASS);
+			query.setHint("org.hibernate.cacheable", false);
+
+			return query.getSingleResult();
+		} finally {
+			EntityManagerUtil.close(em);
+		}
+	}
+
+	public List<MODEL> buscarListaFresca(String jpql, Map<String, Object> parametros) {
+		EntityManager em = EntityManagerUtil.getEntityManager();
+		try {
+			// 1. Limpia cualquier residuo en la caché de primer nivel (L1) de este EntityManager
+			EntityManagerUtil.limpiarCacheSesion(em);
+
+			TypedQuery<MODEL> query = em.createQuery(jpql, modelClass);
+
+			// 2. Asigna los parámetros si existen
+			if (parametros != null && !parametros.isEmpty()) {
+				for (Map.Entry<String, Object> entry : parametros.entrySet()) {
+					query.setParameter(entry.getKey(), entry.getValue());
+				}
+			}
+
+			// 3. Obliga a JPA a ignorar la caché de segundo nivel (L2) y leer directo de la BD
+			query.setHint("javax.persistence.cache.retrieveMode", CacheRetrieveMode.BYPASS);
+			// Si usas propiedades nativas de Hibernate, también puedes agregar:
+			query.setHint("org.hibernate.cacheable", false);
+
+			return query.getResultList();
+		} finally {
+			EntityManagerUtil.close(em);
+		}
 	}
 
 }

@@ -3,6 +3,7 @@ package mx.com.ferbo.controller;
 import java.io.ByteArrayInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -265,7 +266,7 @@ public class RepAsistenciaBean implements Serializable {
     			return new ArrayList<DetEmpleado>();
     		
     		log.info("Buscando empleados por: {}", query);
-    		empleados = empleadoDAO.buscarPorNombrePrimerSegundoApellido(query, this.fechaFin);
+    		empleados = empleadoDAO.buscarActivos(query);
     	} catch(Exception ex) {
     		empleados = new ArrayList<DetEmpleado>();
     	}
@@ -292,7 +293,8 @@ public class RepAsistenciaBean implements Serializable {
     }
     
     public void mostrarDiasDeDescanso() {
-		if(this.desbloquearDiasDeDescanso.booleanValue()) {
+		try {
+			if(this.desbloquearDiasDeDescanso.booleanValue()) {
 			log.debug("Ocultar días de descanso...");
 			this.invalidDays = new ArrayList<Integer>();
 		} else {
@@ -300,6 +302,14 @@ public class RepAsistenciaBean implements Serializable {
 			this.invalidDays = SolicitudPermisoBL.obtenerDiasSeleccionados(this.empleado.getDatoEmpresa());
 			log.info("Días de descanso: {}", this.invalidDays);
 		}
+		} catch (SGPException ex) {
+			log.warn("El empleado no tiene días laborables rigistrados, se le debe registrar por lo menos uno.");
+			this.invalidDays = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 0));
+			FacesUtils.addMessage(FacesMessage.SEVERITY_WARN, "Días laborables", ex.getMessage());
+		} finally {
+			PrimeFaces.current().ajax().update("form:messages");
+		}
+		
 	}
     
     public void mostrarDiasLaborales() {
@@ -498,6 +508,9 @@ public class RepAsistenciaBean implements Serializable {
         	this.registroSelected.setFechaSalida(salida);
         	
         	new RegistroBL().guardar(this.registroSelected);
+			if (this.registros == null || this.registros.isEmpty()) {
+				this.registros = new ArrayList<>();
+			}
         	this.registros.add(registroSelected);
         	
         	mensaje = "La información se guardó correctamente.";

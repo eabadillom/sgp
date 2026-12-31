@@ -1,10 +1,15 @@
 package mx.com.ferbo.dao.n;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import javax.persistence.CacheRetrieveMode;
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
 import org.apache.logging.log4j.LogManager;
@@ -17,6 +22,7 @@ import mx.com.ferbo.model.DetPercepcionEmpleado;
 import mx.com.ferbo.model.DetPrestamo;
 import mx.com.ferbo.model.DetSalarioDiario;
 import mx.com.ferbo.model.DetVacaciones;
+import mx.com.ferbo.util.DateUtil;
 import mx.com.ferbo.util.SGPException;
 
 public class EmpleadoDAO extends BaseDAO<DetEmpleado, Integer> {
@@ -579,5 +585,51 @@ public class EmpleadoDAO extends BaseDAO<DetEmpleado, Integer> {
     	}
     	
     	return modelList;
+    }
+
+    public DetEmpleado buscarConEmpresa(Integer id) throws SGPException {
+
+        String jpql = "SELECT de " +
+                      "FROM DetEmpleado de " +
+                      "INNER JOIN FETCH de.datoEmpresa dEm " + 
+                      "WHERE de.idEmpleado = :id";
+            
+        try {
+
+            Map<String, Object> params = new HashMap<>();
+            return buscarUnoFresco(jpql, id, params);
+
+        } catch (NoResultException ex) {
+            log.warn("Error: no se encontro ningun empleado con el id: {}. {}", id, ex.getMessage(), ex);
+            throw new SGPException("No hay ningun empleado en el sistema con esas caracteristicas.");
+        } catch (Exception ex) {
+            log.warn("Error: problema desconocido al buscar el empleado con id {} en el sistema. {}", id, ex);
+            throw new SGPException("Hubo un problema de buscar al empleado, intente de nuevo. Si el problema persiste, por favor contacte al administrador del sistema.");
+        }
+
+    }
+
+    public List<DetEmpleado> buscarActivos(String nombre) throws SGPException {
+
+        String jpql = "SELECT de " +
+                      "FROM DetEmpleado de " +
+                      "WHERE (de.datoEmpresa.fechaIngreso <= :hoy) " + 
+                      "AND ((de.datoEmpresa.fechaBaja IS NULL) OR (de.datoEmpresa.fechaBaja >= :hoy)) " +
+                      "AND ((de.nombre LIKE :nombre) OR (de.primerAp LIKE :nombre) OR (de.segundoAp LIKE :nombre))";
+
+    
+        try {
+            Date hoy = DateUtil.now();
+            Map<String, Object> params = new HashMap<>();
+            params.put("hoy", hoy);
+            params.put("nombre", String.format("%%%s%%", nombre));
+
+            return buscarListaFresca(jpql, params);
+
+        } catch (Exception ex) {
+            log.error("Error: problema desconocido al momento de buscar los empleados vigentes con nombre {}. {}", nombre, ex);
+            throw new SGPException("Hubo un problema de buscar a los empleados vigentes con nombre " + nombre + " , intente de nuevo. Si el problema persiste, por favor contacte al administrador del sistema.");
+        }
+
     }
 }

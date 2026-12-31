@@ -44,7 +44,7 @@ public class SolicitudPermisoBL implements Serializable
     public static final String STATUS_RECHAZADA = "R";
     public static final String STATUS_CANCELADA = "C";
     
-    public static List<Integer> obtenerDiasSeleccionados(InfDatoEmpresa empleadoEmpresa) 
+    public static List<Integer> obtenerDiasSeleccionados(InfDatoEmpresa empleadoEmpresa) throws SGPException 
     {
         List<Integer> diasSeleccionados = new ArrayList<>();
 
@@ -70,6 +70,9 @@ public class SolicitudPermisoBL implements Serializable
             diasSeleccionados.add(0);
         }
         log.trace("Dias de bloqueo: {}", diasSeleccionados.toString());
+        if (diasSeleccionados.size() == 7) {
+            throw new SGPException("Favor de registrar por lo menos un día de trabajo para el empleado");
+        }
         return diasSeleccionados;
     }
     

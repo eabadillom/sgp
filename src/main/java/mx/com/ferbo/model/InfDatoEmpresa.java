@@ -178,6 +178,10 @@ public class InfDatoEmpresa implements Serializable {
     @OneToMany(mappedBy = "datoEmpresa", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     private List<DetSalarioDiario> salariosDiarios;
     
+    @OneToOne
+    @JoinColumn(name = "id_empleado", referencedColumnName = "id_empleado")
+    private DetEmpleado empleado;
+
 	private InfDatoEmpresa(Builder builder) {
 		this.id = builder.id;
 		this.perfil = builder.perfil;
@@ -753,4 +757,14 @@ public class InfDatoEmpresa implements Serializable {
 	public void setZona(CatZonaSalario zona) {
 		this.zona = zona;
 	}
+
+    public DetEmpleado getEmpleado() {
+        return empleado;
+    }
+
+    public void setEmpleado(DetEmpleado empleado) {
+        this.empleado = empleado;
+    }
+
+    
 }
